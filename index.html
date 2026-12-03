@@ -25,49 +25,55 @@
     }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--primary); }
     .container {
-      max-width: 1120px; width: 100%; margin: 40px auto; padding: 0 20px; flex: 1;
+      max-width: 1080px; width: 100%; margin: 56px auto; padding: 0 20px; flex: 1;
     }
-    .hero { text-align: center; margin-bottom: 36px; }
-    .hero h1 { font-size: 1.85rem; font-weight: 800; color: var(--sec-dark); margin-bottom: 8px; }
-    .hero p { color: #64748B; font-size: 0.95rem; font-weight: 500; }
-    .section-label {
-      font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
-      color: var(--primary); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
-    }
+    .hero { text-align: center; margin-bottom: 44px; }
+    .hero h1 { font-size: 2rem; font-weight: 800; color: var(--sec-dark); margin-bottom: 10px; }
+    .hero p { color: #64748B; font-size: 0.98rem; font-weight: 500; }
     .grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 18px; margin-bottom: 36px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
     }
     .card {
-      background: #fff; border: 1.5px solid #EFEFEF; border-radius: 14px; padding: 24px;
+      background: #fff; border: 1.5px solid #EFEFEF; border-radius: 16px; padding: 28px;
       text-decoration: none; color: inherit; transition: all 0.2s ease;
       display: flex; flex-direction: column; justify-content: space-between;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
     }
-    .card:hover {
-      border-color: var(--primary); transform: translateY(-3px);
-      box-shadow: 0 12px 24px rgba(237, 6, 119, 0.12);
+    .card:hover:not(.disabled) {
+      border-color: var(--primary); transform: translateY(-4px);
+      box-shadow: 0 14px 28px rgba(237, 6, 119, 0.12);
     }
-    .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .card.sea-card:hover:not(.disabled) {
+      border-color: #0284C7;
+      box-shadow: 0 14px 28px rgba(2, 132, 199, 0.12);
+    }
+    .card.disabled {
+      background: #F8FAFC; border-color: #E2E8F0; opacity: 0.72;
+      cursor: not-allowed; pointer-events: none; user-select: none;
+    }
+    .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
     .icon-box {
-      width: 46px; height: 46px; border-radius: 12px; background: var(--sec-bg-pink);
-      color: var(--primary); display: grid; place-items: center; font-size: 1.25rem;
+      width: 52px; height: 52px; border-radius: 14px; background: var(--sec-bg-pink);
+      color: var(--primary); display: grid; place-items: center; font-size: 1.4rem;
     }
     .icon-box.sea { background: #E0F4FC; color: #0284C7; }
+    .icon-box.other { background: #E2E8F0; color: #64748B; }
     .badge-status {
-      font-size: 0.7rem; font-weight: 800; padding: 4px 10px; border-radius: 20px;
-      background: #D8EAD8; color: #1E561E;
+      font-size: 0.72rem; font-weight: 800; padding: 5px 12px; border-radius: 20px;
+      background: #D8EAD8; color: #1E561E; letter-spacing: 0.04em;
     }
-    .badge-status.soon { background: #F1F5F9; color: #64748B; }
-    .card h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 6px; color: var(--sec-dark); }
-    .card p { font-size: 0.82rem; color: #64748B; line-height: 1.5; margin-bottom: 18px; }
+    .badge-status.soon { background: #E2E8F0; color: #475569; }
+    .card h3 { font-size: 1.25rem; font-weight: 800; margin-bottom: 8px; color: var(--sec-dark); }
+    .card p { font-size: 0.86rem; color: #64748B; line-height: 1.55; margin-bottom: 24px; }
     .card-footer {
-      font-size: 0.8rem; font-weight: 800; color: var(--primary);
+      font-size: 0.85rem; font-weight: 800; color: var(--primary);
       display: flex; align-items: center; gap: 6px;
     }
     .card.sea-card .card-footer { color: #0284C7; }
+    .card.disabled .card-footer { color: #94A3B8; }
     footer {
-      text-align: center; padding: 20px; font-size: 0.78rem; color: #94A3B8; font-weight: 600;
+      text-align: center; padding: 24px; font-size: 0.78rem; color: #94A3B8; font-weight: 600;
     }
   </style>
 </head>
@@ -75,83 +81,54 @@
 
   <header>
     <div class="brand"><i class="fa-solid fa-layer-group"></i> TRANSPORT MONITORING PORTAL</div>
-    <span style="font-size:0.78rem; font-weight:700; color:#64748B;">Airfreight &amp; Seafreight Control Tower</span>
+    <span style="font-size:0.78rem; font-weight:700; color:#64748B;">Control Tower Dashboard</span>
   </header>
 
   <div class="container">
     <div class="hero">
-      <h1>Monitoring &amp; SLA Performance</h1>
-      <p>Pilih regional operasional untuk membuka dashboard tracking, biaya, anomali data, dan pencapaian SLA.</p>
+      <h1>Transport Operations Control Tower</h1>
+      <p>Pilih moda transportasi untuk melihat ringkasan performa nasional dan detail operasional regional.</p>
     </div>
 
-    <div class="section-label"><i class="fa-solid fa-plane-up"></i> Airfreight Regional</div>
     <div class="grid">
-      <!-- 1. JABODETABEK -->
-      <a href="airfreight-jabodetabek.html" class="card">
+      <!-- 1. AIRFREIGHT -->
+      <a href="airfreight.html" class="card">
         <div>
           <div class="card-top">
             <div class="icon-box"><i class="fa-solid fa-plane-up"></i></div>
             <span class="badge-status">ACTIVE</span>
           </div>
-          <h3>Airfreight Jabodetabek</h3>
-          <p>Monitoring SMU, biaya outgoing/incoming, weekly breakdown, dan SLA Jakarta/Tangerang.</p>
+          <h3>Airfreight</h3>
+          <p>Ringkasan nasional (Total &amp; Daily Average) serta akses ke dashboard regional Jabodetabek, Jatimbalinusra, Kalbar, dan Sumatera.</p>
         </div>
-        <div class="card-footer">Open Dashboard <i class="fa-solid fa-arrow-right"></i></div>
+        <div class="card-footer">Open Airfreight Hub <i class="fa-solid fa-arrow-right"></i></div>
       </a>
 
-      <!-- 2. JATIMBALINUSRA -->
-      <a href="airfreight-jatimbalinusra.html" class="card">
-        <div>
-          <div class="card-top">
-            <div class="icon-box"><i class="fa-solid fa-plane-up"></i></div>
-            <span class="badge-status">ACTIVE</span>
-          </div>
-          <h3>Airfreight Jatimbalinusra</h3>
-          <p>Monitoring Jawa Timur, Bali &amp; Nusa Tenggara dengan aturan SLA SD (H+0) &amp; ND (H+1).</p>
-        </div>
-        <div class="card-footer">Open Dashboard <i class="fa-solid fa-arrow-right"></i></div>
-      </a>
-
-      <!-- 3. KALBAR -->
-      <a href="airfreight-kalbar.html" class="card">
-        <div>
-          <div class="card-top">
-            <div class="icon-box"><i class="fa-solid fa-plane-up"></i></div>
-             <span class="badge-status">ACTIVE</span>
-          </div>
-          <h3>Airfreight Kalbar</h3>
-          <p>Monitoring operasional dan pencapaian SLA airfreight regional Kalimantan Barat.</p>
-        </div>
-        <div class="card-footer">Open Dashboard <i class="fa-solid fa-arrow-right"></i></div>
-      </a>
-
-      <!-- 4. SUMATERA -->
-      <a href="airfreight-sumatera.html" class="card">
-        <div>
-          <div class="card-top">
-            <div class="icon-box"><i class="fa-solid fa-plane-up"></i></div>
-            <span class="badge-status">ACTIVE</span>
-          </div>
-          <h3>Airfreight Sumatera</h3>
-          <p>Monitoring operasional dan pencapaian SLA airfreight regional Sumatera.</p>
-        </div>
-        <div class="card-footer">Open Dashboard <i class="fa-solid fa-arrow-right"></i></div>
-      </a>
-    </div>
-
-    <div class="section-label" style="color:#0284C7;"><i class="fa-solid fa-ship"></i> Seafreight</div>
-    <div class="grid">
+      <!-- 2. SEAFREIGHT -->
       <a href="seafreight.html" class="card sea-card">
         <div>
           <div class="card-top">
-            <div class="icon-box sea"><i class="fa-solid fa-ferry"></i></div>
+            <div class="icon-box sea"><i class="fa-solid fa-ship"></i></div>
             <span class="badge-status">ACTIVE</span>
           </div>
-          <h3>Seafreight Monitoring</h3>
-          <p>Monitoring pengiriman jalur laut, lead time pelayaran, dan performa vendor seafreight.</p>
+          <h3>Seafreight</h3>
+          <p>Monitoring pengiriman jalur laut, lead time pelayaran, estimasi biaya, dan performa vendor seafreight.</p>
         </div>
         <div class="card-footer">Open Seafreight <i class="fa-solid fa-arrow-right"></i></div>
       </a>
+
+      <!-- 3. OTHERS (LOCKED / SOON) -->
+      <div class="card disabled" aria-disabled="true">
+        <div>
+          <div class="card-top">
+            <div class="icon-box other"><i class="fa-solid fa-boxes-stacked"></i></div>
+            <span class="badge-status soon"><i class="fa-solid fa-lock"></i> SOON</span>
+          </div>
+          <h3>Others</h3>
+          <p>Moda pengiriman tambahan, trucking linehaul, dan integrasi operasional lainnya sedang dalam tahap pengembangan.</p>
+        </div>
+        <div class="card-footer">Coming Soon</div>
+      </div>
     </div>
   </div>
 
