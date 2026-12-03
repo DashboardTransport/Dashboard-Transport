@@ -70,7 +70,7 @@
     }
     .btn-nav:hover { border-color: var(--primary); color: var(--primary); }
 
-    .container { max-width: 1280px; width: 100%; margin: 28px auto; padding: 0 20px 40px; flex: 1; }
+    .container { max-width: 1200px; width: 100%; margin: 28px auto; padding: 0 20px 40px; flex: 1; }
 
     /* FILTER BAR */
     .filter-card {
@@ -104,7 +104,7 @@
     .section-banner {
       background: var(--primary); color: #fff; padding: 10px 18px; border-radius: 8px;
       font-size: 0.82rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 14px;
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      display: flex; align-items: center; justify-content: space-between;
     }
     .section-banner.avg-banner { background: var(--sec-dark); }
 
@@ -122,63 +122,61 @@
     .kpi-card .value { font-size: 1.5rem; font-weight: 800; color: var(--sec-dark); margin-bottom: 4px; }
     .kpi-card .sub-val { font-size: 0.76rem; font-weight: 600; color: #94A3B8; }
 
-    /* SECTION HEADER & EXPORTS */
+    /* SECTION HEADERS & EXPORTS */
     .section-header-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      margin: 28px 0 12px;
+      margin: 26px 0 10px;
     }
     .sub-heading {
       font-size: 0.92rem; font-weight: 800; color: var(--sec-dark);
-      display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.04em; flex-wrap: wrap;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-    .sub-note { font-size: 0.75rem; font-weight: 600; color: #64748B; text-transform: none; letter-spacing: 0; }
+    .sub-note { font-size: 0.74rem; font-weight: 600; color: #64748B; }
     .action-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn-export-csv {
-      padding: 6px 12px; font-weight: 700; cursor: pointer; background: #217346; color: #fff;
-      border: none; border-radius: 6px; font-size: 0.76rem; display: inline-flex; align-items: center; gap: 6px;
+    .btn-export-csv, .btn-export-img {
+      background: #fff; border: 1px solid #CBD5E1; color: var(--sec-dark); padding: 6px 11px;
+      border-radius: 7px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
     }
-    .btn-export-img {
-      padding: 6px 12px; font-weight: 700; cursor: pointer; background: var(--primary); color: #fff;
-      border: none; border-radius: 6px; font-size: 0.76rem; display: inline-flex; align-items: center; gap: 6px;
-    }
+    .btn-export-csv:hover { border-color: #1E561E; color: #1E561E; }
+    .btn-export-img:hover { border-color: var(--primary); color: var(--primary); }
 
-    /* VENDOR TABLE */
-    .export-wrapper { background: #F9FAFC; padding: 6px; border-radius: 12px; margin-bottom: 24px; }
+    /* TABLES */
+    .export-wrapper { background: #fff; border-radius: 12px; margin-bottom: 20px; }
     .table-container {
-      background: #fff; border-radius: 12px; border: 1px solid var(--border-light);
-      overflow-x: auto; box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      background: #fff; border: 1px solid var(--border-light); border-radius: 12px;
+      overflow-x: auto; box-shadow: 0 2px 6px rgba(0,0,0,0.02);
     }
-    table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
     th {
-      background: var(--sec-bg-pink); color: var(--primary); padding: 12px 14px;
-      font-size: 0.74rem; text-transform: uppercase; font-weight: 800;
-      border-bottom: 2px solid #FFD0DC; text-align: center;
+      background: #F8FAFC; color: var(--sec-dark); font-weight: 800; padding: 11px 12px;
+      text-align: center; border-bottom: 1.5px solid #E2E8F0; white-space: nowrap; font-size: 0.74rem;
     }
     td {
-      padding: 11px 14px; font-size: 0.84rem; border-bottom: 1px solid #F1F5F9;
-      font-weight: 600; text-align: center; color: var(--sec-dark);
+      padding: 10px 12px; text-align: center; border-bottom: 1px solid #F1F5F9;
+      color: var(--sec-dark); white-space: nowrap; font-weight: 600;
     }
     th.align-left, td.align-left { text-align: left; }
-    tr:nth-child(even) { background-color: #FAFAFA; }
+    tr:hover td { background: #FFF9FB; }
     tr.grand-total td {
       background: #FFF4F7 !important; font-weight: 800; color: var(--primary);
       border-top: 2px solid var(--primary);
     }
-    td.route-tags-cell { white-space: normal; text-align: left; line-height: 1.65; min-width: 300px; max-width: 440px; }
-    .route-pill {
-      display: inline-block; background: #FFF4F7; color: var(--sec-dark); border: 1px solid #FFD0DC;
-      padding: 2px 8px; border-radius: 12px; font-size: 0.71rem; font-weight: 700; margin: 2px 3px 2px 0;
-    }
     .route-count-badge {
-      background: var(--primary); color: #fff; padding: 3px 10px; border-radius: 20px;
-      font-size: 0.74rem; font-weight: 800; display: inline-block;
+      background: var(--sec-bg-pink); color: var(--primary); font-weight: 800;
+      padding: 3px 9px; border-radius: 12px; font-size: 0.72rem;
     }
-    .loading-text { padding: 22px; text-align: center; color: #94A3B8; font-weight: 600; }
+    .route-tags-cell { white-space: normal !important; text-align: left !important; min-width: 280px; }
+    .route-pill {
+      display: inline-block; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px;
+      padding: 2px 7px; font-size: 0.7rem; font-weight: 700; margin: 2px;
+    }
+    .loading-text { text-align: center; padding: 24px; color: #94A3B8; font-weight: 600; }
 
     /* REGIONAL SUB-MENU CARDS */
     .regional-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 18px; margin-bottom: 36px;
+      gap: 18px; margin-bottom: 24px;
     }
     .reg-card {
       background: #fff; border: 1.5px solid var(--border-light); border-radius: 14px; padding: 22px;
@@ -235,7 +233,7 @@
     </div>
   </div>
 
-  <!-- MAIN HUB -->
+  <!-- MAIN SUMMARY -->
   <div id="app-wrapper" style="display:none;">
     <header>
       <div class="brand"><i class="fa-solid fa-plane-up"></i> AIRFREIGHT — ALL REGION SUMMARY</div>
@@ -323,7 +321,6 @@
         <div class="sub-heading"><i class="fa-solid fa-map-location-dot" style="color:var(--primary);"></i> Regional Dashboards &amp; Contribution</div>
       </div>
       <div class="regional-grid">
-        <!-- JABODETABEK -->
         <a href="airfreight-jabodetabek.html" class="reg-card">
           <div>
             <div class="reg-top">
@@ -341,7 +338,6 @@
           <div class="reg-footer"><span>Open Jabodetabek Dashboard</span> <i class="fa-solid fa-arrow-right"></i></div>
         </a>
 
-        <!-- JATIMBALINUSRA -->
         <a href="airfreight-jatimbalinusra.html" class="reg-card">
           <div>
             <div class="reg-top">
@@ -359,7 +355,6 @@
           <div class="reg-footer"><span>Open Jatimbalinusra Dashboard</span> <i class="fa-solid fa-arrow-right"></i></div>
         </a>
 
-        <!-- KALBAR -->
         <a href="airfreight-kalbar.html" class="reg-card">
           <div>
             <div class="reg-top">
@@ -377,7 +372,6 @@
           <div class="reg-footer"><span>Open Kalbar Dashboard</span> <i class="fa-solid fa-arrow-right"></i></div>
         </a>
 
-        <!-- SUMATERA -->
         <a href="airfreight-sumatera.html" class="reg-card">
           <div>
             <div class="reg-top">
@@ -396,36 +390,53 @@
         </a>
       </div>
 
-      <!-- 4. BREAKDOWN BY VENDOR (ALL REGIONS) -->
+      <!-- 4. BREAKDOWN BY VENDOR -->
       <div class="section-header-bar">
-        <div class="sub-heading">
-          <i class="fa-solid fa-truck-ramp-box" style="color:var(--primary);"></i> By Vendor — All Region Summary
-          <span class="sub-note">(Total Weight, Parcel, Covered Routes &amp; Est. Cost — Sorted by Highest Est. Cost)</span>
-        </div>
+        <h3 class="sub-heading"><i class="fa-solid fa-truck-ramp-box"></i> Breakdown By Vendor <span class="sub-note">(All Regions — Sorted by Highest Est. Total Cost)</span></h3>
         <div class="action-btns">
-          <button onclick="downloadTableCsv('all-region-vendor-table', 'AF_All_Region_By_Vendor.csv')" class="btn-export-csv"><i class="fa-solid fa-file-csv"></i> Download CSV</button>
-          <button onclick="exportElementToPng('wrap-all-region-vendor', 'AF_All_Region_By_Vendor.png')" class="btn-export-img"><i class="fa-solid fa-image"></i> Download PNG</button>
+          <button onclick="downloadTableCsv('all-vendor-table', 'AF_All_Region_Breakdown_Vendor.csv')" class="btn-export-csv"><i class="fa-solid fa-file-csv"></i> Download CSV</button>
+          <button onclick="exportElementToPng('wrap-all-vendor', 'AF_All_Region_Breakdown_Vendor.png')" class="btn-export-img"><i class="fa-solid fa-image"></i> Download PNG</button>
         </div>
       </div>
-      <div id="wrap-all-region-vendor" class="export-wrapper">
+      <div id="wrap-all-vendor" class="export-wrapper">
         <div class="table-container">
-          <table id="all-region-vendor-table">
+          <table id="all-vendor-table">
             <thead>
               <tr>
                 <th class="align-left">Vendor Name</th>
                 <th>Total SMU</th>
                 <th>Total Weight (KG)</th>
                 <th>Total Parcel</th>
-                <th>Covered Routes</th>
-                <th class="align-left">Route Details (Origin - Destination)</th>
                 <th>Est. Total Cost</th>
                 <th>CPKG</th>
                 <th>CPP</th>
               </tr>
             </thead>
-            <tbody id="all-region-vendor-body">
-              <tr><td colspan="9" class="loading-text">Loading vendor summary across all regions...</td></tr>
-            </tbody>
+            <tbody id="all-vendor-body"><tr><td colspan="7" class="loading-text">Loading data...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5. VENDOR COVERED ROUTE -->
+      <div class="section-header-bar">
+        <h3 class="sub-heading"><i class="fa-solid fa-map-signs"></i> Vendor Covered Route <span class="sub-note">(All Regions — Route Quantity &amp; Destination Coverage)</span></h3>
+        <div class="action-btns">
+          <button onclick="downloadTableCsv('all-vendor-routes-table', 'AF_All_Region_Vendor_Covered_Routes.csv')" class="btn-export-csv"><i class="fa-solid fa-file-csv"></i> Download CSV</button>
+          <button onclick="exportElementToPng('wrap-all-vendor-routes', 'AF_All_Region_Vendor_Covered_Routes.png')" class="btn-export-img"><i class="fa-solid fa-image"></i> Download PNG</button>
+        </div>
+      </div>
+      <div id="wrap-all-vendor-routes" class="export-wrapper">
+        <div class="table-container">
+          <table id="all-vendor-routes-table">
+            <thead>
+              <tr>
+                <th class="align-left">Vendor Name</th>
+                <th>Total Covered Routes</th>
+                <th>Total SMU</th>
+                <th class="align-left">Covered Route List (Origin - Destination)</th>
+              </tr>
+            </thead>
+            <tbody id="all-vendor-routes-body"><tr><td colspan="4" class="loading-text">Loading data...</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -594,7 +605,6 @@
       let natSmu = 0, natGw = 0, natParcel = 0, natCost = 0;
       const statsByRegion = {};
       const vendorMap = {};
-      const allUniqueRoutes = {};
 
       REGION_TABLES.forEach((rt, idx) => {
         const rows = allData[idx] || [];
@@ -602,8 +612,7 @@
 
         for (let i = 0; i < rows.length; i++) {
           const r = rows[i];
-          const hasSmu = r.smu_no && String(r.smu_no).trim() !== '';
-          const smuCnt = hasSmu ? 1 : 0;
+          const smuCnt = (r.smu_no && String(r.smu_no).trim() !== '') ? 1 : 0;
           const rGw = parseFloat(r.gross_weight) || 0;
           const rParcel = parseFloat(r.parcel_qty) || 0;
           const rCost = parseFloat(r.est_total_cost) || 0;
@@ -613,7 +622,6 @@
           parcel += rParcel;
           cost += rCost;
 
-          // Agregasi By Vendor (All Regions)
           const vName = (r.vendor && String(r.vendor).trim() !== '')
             ? String(r.vendor).trim()
             : 'Unassigned Vendor';
@@ -631,7 +639,6 @@
 
           if (orig !== 'UNKNOWN' && dest !== 'UNKNOWN') {
             vendorMap[vName].routes[routeName] = (vendorMap[vName].routes[routeName] || 0) + smuCnt;
-            allUniqueRoutes[routeName] = true;
           }
         }
 
@@ -642,7 +649,7 @@
         natCost += cost;
       });
 
-      // Render Baris 1: TOTAL
+      // 1. TOTAL
       document.getElementById('tot-smu').innerText = natSmu.toLocaleString('id-ID');
       document.getElementById('tot-weight').innerText = Math.round(natGw).toLocaleString('id-ID') + ' KG';
       document.getElementById('sub-avg-gw-smu').innerText = 'Avg: ' + (natSmu > 0 ? (natGw / natSmu).toFixed(1) : '0') + ' KG / SMU';
@@ -651,13 +658,13 @@
       document.getElementById('tot-cost').innerText = fmtRp(natCost);
       document.getElementById('sub-cpkg').innerText = 'CPKG: ' + fmtRp(natGw > 0 ? natCost / natGw : 0);
 
-      // Render Baris 2: DAILY AVERAGE
+      // 2. DAILY AVERAGE
       document.getElementById('avg-smu').innerText = (natSmu / totalDays).toLocaleString('id-ID', { maximumFractionDigits: 1 });
       document.getElementById('avg-weight').innerText = Math.round(natGw / totalDays).toLocaleString('id-ID') + ' KG';
       document.getElementById('avg-parcel').innerText = Math.round(natParcel / totalDays).toLocaleString('id-ID');
       document.getElementById('avg-cost').innerText = fmtRp(natCost / totalDays);
 
-      // Render Kartu Kontribusi Per Regional
+      // 3. REGIONAL CARDS
       REGION_TABLES.forEach(rt => {
         const st = statsByRegion[rt.key];
         const sharePct = natSmu > 0 ? ((st.smu / natSmu) * 100).toFixed(1) : '0.0';
@@ -668,52 +675,58 @@
         document.getElementById(rt.prefix + '-cost').innerText = fmtCompactRp(st.cost);
       });
 
-      // Render Tabel By Vendor (All Region Summary)
+      // 4. BREAKDOWN BY VENDOR
       const vendorKeys = Object.keys(vendorMap).sort((a, b) => vendorMap[b].cost - vendorMap[a].cost);
       let vHtml = '';
-
       for (let k = 0; k < vendorKeys.length; k++) {
         const vName = vendorKeys[k];
         const vd = vendorMap[vName];
-        const routeList = Object.keys(vd.routes).sort();
-        const routePills = routeList.map(rt =>
-          "<span class='route-pill'>" + rt + " (" + vd.routes[rt] + ")</span>"
-        ).join(' ');
-        const cpkg = vd.gw > 0 ? vd.cost / vd.gw : 0;
-        const cpp = vd.parcel > 0 ? vd.cost / vd.parcel : 0;
-
         vHtml += "<tr>" +
           "<td class='align-left'><b>" + vName + "</b></td>" +
           "<td>" + vd.smu.toLocaleString('id-ID') + "</td>" +
           "<td>" + Math.round(vd.gw).toLocaleString('id-ID') + " KG</td>" +
           "<td>" + vd.parcel.toLocaleString('id-ID') + "</td>" +
-          "<td><span class='route-count-badge'>" + routeList.length + " Routes</span></td>" +
-          "<td class='route-tags-cell'>" + (routePills || '-') + "</td>" +
           "<td style='color:var(--primary); font-weight:800;'>" + fmtRp(vd.cost) + "</td>" +
-          "<td>" + fmtRp(cpkg) + "</td>" +
-          "<td>" + fmtRp(cpp) + "</td>" +
+          "<td>" + fmtRp(vd.gw > 0 ? vd.cost / vd.gw : 0) + "</td>" +
+          "<td>" + fmtRp(vd.parcel > 0 ? vd.cost / vd.parcel : 0) + "</td>" +
           "</tr>";
       }
-
       if (vendorKeys.length > 0) {
-        const totalUniqueRouteCount = Object.keys(allUniqueRoutes).length;
-        const grandCpkg = natGw > 0 ? natCost / natGw : 0;
-        const grandCpp = natParcel > 0 ? natCost / natParcel : 0;
         vHtml += "<tr class='grand-total'>" +
-          "<td class='align-left'>GRAND TOTAL (ALL VENDORS)</td>" +
+          "<td class='align-left'>GRAND TOTAL</td>" +
           "<td>" + natSmu.toLocaleString('id-ID') + "</td>" +
           "<td>" + Math.round(natGw).toLocaleString('id-ID') + " KG</td>" +
           "<td>" + natParcel.toLocaleString('id-ID') + "</td>" +
-          "<td>" + totalUniqueRouteCount + " Unique Routes</td>" +
-          "<td class='align-left'>All Regions Combined</td>" +
           "<td>" + fmtRp(natCost) + "</td>" +
-          "<td>" + fmtRp(grandCpkg) + "</td>" +
-          "<td>" + fmtRp(grandCpp) + "</td>" +
+          "<td>" + fmtRp(natGw > 0 ? natCost / natGw : 0) + "</td>" +
+          "<td>" + fmtRp(natParcel > 0 ? natCost / natParcel : 0) + "</td>" +
           "</tr>";
       }
+      document.getElementById('all-vendor-body').innerHTML =
+        vHtml || "<tr><td colspan='7' class='loading-text'>No data found in selected period.</td></tr>";
 
-      document.getElementById('all-region-vendor-body').innerHTML =
-        vHtml || "<tr><td colspan='9' class='loading-text'>No vendor records found in selected period.</td></tr>";
+      // 5. VENDOR COVERED ROUTE
+      const vendorRouteKeys = Object.keys(vendorMap).sort((a, b) => {
+        const diff = Object.keys(vendorMap[b].routes).length - Object.keys(vendorMap[a].routes).length;
+        return diff !== 0 ? diff : (vendorMap[b].smu - vendorMap[a].smu);
+      });
+      let vrHtml = '';
+      for (let vrk = 0; vrk < vendorRouteKeys.length; vrk++) {
+        const vrName = vendorRouteKeys[vrk];
+        const vrd = vendorMap[vrName];
+        const coveredList = Object.keys(vrd.routes).sort();
+        const pillsHtml = coveredList.map(rt =>
+          "<span class='route-pill'>" + rt + " (" + vrd.routes[rt] + ")</span>"
+        ).join(' ');
+        vrHtml += "<tr>" +
+          "<td class='align-left'><b>" + vrName + "</b></td>" +
+          "<td><span class='route-count-badge'>" + coveredList.length + " Routes</span></td>" +
+          "<td>" + vrd.smu.toLocaleString('id-ID') + " SMU</td>" +
+          "<td class='route-tags-cell'>" + (pillsHtml || '-') + "</td>" +
+          "</tr>";
+      }
+      document.getElementById('all-vendor-routes-body').innerHTML =
+        vrHtml || "<tr><td colspan='4' class='loading-text'>No route coverage data found.</td></tr>";
 
       badge.style.background = '#D8EAD8';
       badge.style.color = '#1E561E';
@@ -750,7 +763,7 @@
       const tableContainers = exportArea.querySelectorAll('.table-container');
       const originalAreaStyle = exportArea.style.cssText;
       const originalBoxStyles = [];
-      let maxW = 1180;
+      let maxW = 1100;
       for (let i = 0; i < tableContainers.length; i++) {
         originalBoxStyles.push(tableContainers[i].style.cssText);
         if (tableContainers[i].scrollWidth > maxW) maxW = tableContainers[i].scrollWidth;
