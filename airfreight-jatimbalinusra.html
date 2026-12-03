@@ -3,274 +3,270 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Airfreight Jatimbalinusra — Monitoring & SLA</title>
+  <title>Monitoring Airfreight — Jatimbalinusra</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --primary: #ED0677;
-      --primary-hover: #c90464;
       --primary-yellow: #FFCB05;
+      --sec-pink-light: #FF84A1;
+      --sec-blue: #7ECCEE;
+      --sec-yellow-light: #FFEFA3;
       --sec-bg-pink: #FFECF0;
       --sec-dark: #524245;
       --bg-body: #F9FAFC;
-      --border-light: #EFEFEF;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Plus Jakarta Sans", sans-serif; }
-    body { background: var(--bg-body); color: var(--sec-dark); min-height: 100vh; }
+    body { background-color: var(--bg-body); color: var(--sec-dark); min-height: 100vh; }
 
-    /* LOGIN SCREEN */
+    /* LOGIN OVERLAY */
     #login-screen {
-      position: fixed; inset: 0;
-      background: linear-gradient(135deg, #FFECF0 0%, #FFF 50%, #FFEFA3 100%);
-      display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
+      position: fixed; inset: 0; background: linear-gradient(135deg, #FFF4F7 0%, #FFEFA3 100%);
+      display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;
     }
     .login-box {
-      background: #fff; border: 1px solid #EFEFEF; border-radius: 16px; padding: 36px;
-      width: 100%; max-width: 400px; box-shadow: 0 12px 32px rgba(237, 6, 119, 0.12); text-align: center;
+      background: #fff; padding: 36px 32px; border-radius: 16px; width: 100%; max-width: 400px;
+      box-shadow: 0 12px 32px rgba(237, 6, 119, 0.12); border: 1px solid #FFD0DC; text-align: center;
     }
-    .login-logo {
-      width: 54px; height: 54px; background: var(--primary); color: #fff; border-radius: 14px;
-      display: grid; place-items: center; font-size: 1.5rem; margin: 0 auto 14px;
+    .login-icon {
+      width: 48px; height: 48px; background: var(--sec-bg-pink); border-radius: 12px;
+      display: inline-grid; place-items: center; color: var(--primary); font-size: 1.35rem; margin-bottom: 12px;
     }
-    .login-box h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; }
-    .login-box p { font-size: 0.82rem; color: #64748B; margin-bottom: 20px; }
-    .login-field { text-align: left; margin-bottom: 14px; }
-    .login-field label { display: block; font-size: 0.72rem; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; }
+    .login-box h2 { color: var(--primary); font-weight: 800; font-size: 1.35rem; margin-bottom: 4px; }
+    .login-box p { color: #777; font-size: 0.85rem; margin-bottom: 24px; }
+    .login-field { text-align: left; margin-bottom: 16px; }
+    .login-field label { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 6px; color: var(--sec-dark); }
     .login-field input {
-      width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 8px;
-      font-size: 0.88rem; outline: none;
+      width: 100%; padding: 11px 14px; border: 1.5px solid #DDD; border-radius: 8px; font-size: 0.9rem; font-weight: 600;
     }
-    .login-field input:focus { border-color: var(--primary); }
+    .login-field input:focus { outline: none; border-color: var(--primary); }
     .btn-login {
-      width: 100%; background: var(--primary); color: #fff; border: none; padding: 11px;
-      border-radius: 8px; font-weight: 700; font-size: 0.9rem; cursor: pointer; margin-top: 6px;
+      width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none;
+      border-radius: 8px; font-weight: 800; font-size: 0.95rem; cursor: pointer; transition: 0.2s;
     }
-    .btn-login:hover { background: var(--primary-hover); }
-    .login-error { color: #ED0677; font-size: 0.78rem; font-weight: 700; margin-top: 12px; min-height: 18px; }
+    .btn-login:hover { opacity: 0.9; }
+    .login-back-link {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 16px;
+      font-size: 0.8rem; font-weight: 700; color: #777; text-decoration: none;
+    }
+    .login-back-link:hover { color: var(--primary); }
+    #login-error { color: var(--primary); font-size: 0.8rem; font-weight: 700; margin-top: 12px; min-height: 18px; }
 
-    /* HEADER & NAV */
+    /* HEADER & APP */
+    #app-wrapper { display: none; }
     header {
-      background: #fff; border-bottom: 1px solid var(--border-light); padding: 14px 28px;
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-      position: sticky; top: 0; z-index: 50;
+      background: #fff; border-bottom: 1px solid #EFEFEF; padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100; flex-wrap: wrap; gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; color: var(--primary); }
-    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .sync-badge {
-      background: #D8EAD8; color: #1E561E; font-size: 0.75rem; font-weight: 700;
-      padding: 6px 12px; border-radius: 20px; border: 1px solid #2D5B2D;
-    }
-    .btn-nav {
-      background: #fff; color: var(--sec-dark); border: 1px solid #CBD5E1;
-      padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;
-      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .btn-nav:hover { border-color: var(--primary); color: var(--primary); }
-
-    nav {
-      background: #fff; border-bottom: 1px solid var(--border-light); padding: 0 28px;
-      display: flex; gap: 8px; overflow-x: auto;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .module-title { font-weight: 800; font-size: 1.05rem; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .region-pill { background: var(--sec-yellow-light); color: var(--sec-dark); border: 1px solid var(--primary-yellow); font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 20px; }
+    .sync-status { font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; background: #FFF4F7; color: var(--primary); border: 1px solid #FFD0DC; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     nav button {
-      background: none; border: none; border-bottom: 3px solid transparent; padding: 14px 16px;
-      font-size: 0.84rem; font-weight: 700; color: #64748B; cursor: pointer; white-space: nowrap;
-      display: inline-flex; align-items: center; gap: 7px;
+      background: none; border: none; color: var(--sec-dark); font-size: 0.8rem; font-weight: 700;
+      display: flex; align-items: center; gap: 6px; text-transform: uppercase; padding: 8px 12px;
+      border-radius: 6px; cursor: pointer; transition: 0.2s;
     }
-    nav button:hover { color: var(--primary); }
-    nav button.active { color: var(--primary); border-bottom-color: var(--primary); }
-
-    .container { max-width: 1360px; margin: 24px auto; padding: 0 20px 40px; }
+    nav button:hover, nav button.active { background: var(--sec-bg-pink); color: var(--primary); }
+    .btn-home {
+      background: #FFF4F7 !important; color: var(--primary) !important;
+      border: 1px solid #FFD0DC !important;
+    }
+    .btn-home:hover { background: var(--primary) !important; color: #fff !important; }
+    .btn-logout { background: #524245 !important; color: #fff !important; }
+    .container { max-width: 1280px; margin: 24px auto; padding: 0 20px; }
     .tab-page { display: none; }
     .tab-page.active-page { display: block; }
 
-    /* FILTERS & BUTTONS */
+    /* FILTER CARD SEJAJAR */
+    .filter-card {
+      background: #D8EAD8; border: 2px solid #2D5B2D; border-radius: 8px;
+      padding: 10px 14px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; width: 100%;
+    }
     .filter-card-inline {
-      background: #fff; padding: 14px 18px; border-radius: 12px; border: 1px solid var(--border-light);
-      display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-bottom: 20px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+      background: #D8EAD8; border: 2px solid #2D5B2D; border-radius: 8px;
+      padding: 10px 16px; margin-bottom: 20px; display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap;
     }
-    .filter-group { display: flex; flex-direction: column; gap: 4px; }
-    .filter-group span { font-size: 0.66rem; font-weight: 800; color: #64748B; letter-spacing: 0.04em; }
-    .filter-group input, .filter-group select {
-      padding: 7px 11px; border: 1px solid #CBD5E1; border-radius: 8px;
-      font-size: 0.82rem; font-weight: 700; color: var(--sec-dark); outline: none; background: #fff;
-    }
-    .filter-group input:focus, .filter-group select:focus { border-color: var(--primary); }
-    .btn-action {
-      background: var(--primary); color: #fff; border: none; padding: 8px 16px;
-      border-radius: 8px; font-weight: 700; font-size: 0.8rem; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px;
-    }
-    .btn-action:hover { background: var(--primary-hover); }
-    .btn-secondary {
-      background: #F1F5F9; color: var(--sec-dark); border: 1px solid #CBD5E1;
-      padding: 8px 13px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; cursor: pointer;
-    }
-    .day-badge {
-      background: var(--sec-bg-pink); color: var(--primary); font-weight: 800;
-      font-size: 0.78rem; padding: 8px 12px; border-radius: 8px; border: 1px solid #FFD0DC;
-    }
-
-    /* BANNERS & KPI */
-    .section-banner {
-      background: var(--primary); color: #fff; padding: 10px 16px; border-radius: 8px;
-      font-size: 0.8rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 14px;
-    }
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px; margin-bottom: 20px;
-    }
-    .kpi-grid-5 {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 14px; margin-bottom: 22px;
-    }
-    .kpi-card {
-      background: #fff; border: 1px solid var(--border-light); border-radius: 12px; padding: 16px 18px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.02); border-top: 4px solid var(--primary);
-    }
-    .kpi-card .label { font-size: 0.68rem; font-weight: 800; color: #64748B; text-transform: uppercase; margin-bottom: 6px; }
-    .kpi-card .value { font-size: 1.32rem; font-weight: 800; color: var(--sec-dark); margin-bottom: 4px; }
-    .kpi-card .sub-val { font-size: 0.72rem; font-weight: 600; color: #94A3B8; }
-
-    /* ANOMALY BANNER */
+    .filter-group { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.76rem; white-space: nowrap; }
+    .filter-group input, .filter-group select { border: 1px solid #777; padding: 5px 8px; border-radius: 4px; font-weight: 600; font-size: 0.78rem; background: #fff; }
+    .day-badge { background: #A3D9A3; border: 1px solid #2D5B2D; padding: 5px 12px; border-radius: 6px; font-weight: 800; font-size: 0.78rem; white-space: nowrap; margin-left: auto; }
+    .btn-action { padding: 7px 14px; font-weight:700; font-size:0.78rem; cursor:pointer; background:var(--primary); color:#fff; border:none; border-radius:6px; transition:0.2s; white-space: nowrap; }
+    .btn-action:hover { opacity: 0.9; }
+    .btn-secondary { padding: 7px 12px; font-weight:700; cursor:pointer; background:#524245; color:#fff; border:none; border-radius:6px; font-size:0.78rem; white-space: nowrap; }
+    .btn-export-img { padding: 6px 12px; font-weight:700; cursor:pointer; background:var(--primary); color:#fff; border:none; border-radius:6px; font-size:0.78rem; display:inline-flex; align-items:center; gap:6px; }
+    .btn-export-csv { padding: 6px 12px; font-weight:700; cursor:pointer; background:#217346; color:#fff; border:none; border-radius:6px; font-size:0.78rem; display:inline-flex; align-items:center; gap:6px; }
+    .view-toggle { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-toggle { padding: 8px 14px; font-weight: 700; border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+    .btn-toggle.active { background: var(--primary); color: #fff; }
+    .btn-sub-toggle { padding: 6px 12px; font-weight: 700; border: 1px solid #ccc; background: #fff; color: var(--sec-dark); border-radius: 6px; cursor: pointer; font-size: 0.78rem; }
+    .btn-sub-toggle.active { background: var(--sec-dark); color: #fff; border-color: var(--sec-dark); }
+    .section-banner { background: #FFC0CB; border: 2px solid #000; text-align: center; font-weight: 800; padding: 8px; font-size: 1.05rem; margin-bottom: 15px; border-radius: 6px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 24px; }
+    .kpi-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 24px; }
+    .kpi-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 10px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.03); }
+    .kpi-card .label { font-size: 0.7rem; font-weight: 700; color: #666; text-transform: uppercase; margin-bottom: 6px; }
+    .kpi-card .value { font-size: 1.1rem; font-weight: 800; color: var(--primary); word-break: break-word; }
+    .kpi-card .sub-val { font-size: 0.72rem; font-weight: 700; color: #64748B; margin-top: 4px; }
     .anomaly-banner {
-      background: #FFF4F7; border: 1px solid #FFD0DC; border-radius: 10px; padding: 12px 18px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      margin-bottom: 22px; font-size: 0.82rem;
+      background: #FFF0F2; border: 2px solid var(--primary); border-radius: 8px; padding: 12px 18px;
+      margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; color: var(--sec-dark); flex-wrap: wrap; gap: 10px;
     }
-    .anomaly-badge {
-      background: var(--primary); color: #fff; font-weight: 800; font-size: 0.74rem;
-      padding: 4px 12px; border-radius: 20px;
-    }
-
-    /* SECTION HEADERS & EXPORTS */
-    .section-header-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      margin: 24px 0 10px;
-    }
-    .sub-heading { font-size: 0.9rem; font-weight: 800; color: var(--sec-dark); display: flex; align-items: center; gap: 8px; }
-    .sub-note { font-size: 0.74rem; font-weight: 600; color: #64748B; }
-    .action-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn-export-csv, .btn-export-img {
-      background: #fff; border: 1px solid #CBD5E1; color: var(--sec-dark); padding: 6px 11px;
-      border-radius: 7px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 5px;
-    }
-    .btn-export-csv:hover { border-color: #1E561E; color: #1E561E; }
-    .btn-export-img:hover { border-color: var(--primary); color: var(--primary); }
-
-    /* TABLES */
-    .export-wrapper { background: #fff; border-radius: 12px; margin-bottom: 18px; }
-    .table-container {
-      background: #fff; border: 1px solid var(--border-light); border-radius: 12px;
-      overflow-x: auto; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.02);
-    }
-    .delay-scroll-box { max-height: 440px; overflow-y: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-    th {
-      background: #F8FAFC; color: var(--sec-dark); font-weight: 800; padding: 11px 12px;
-      text-align: center; border-bottom: 1.5px solid #E2E8F0; white-space: nowrap; font-size: 0.74rem;
-    }
-    td {
-      padding: 10px 12px; text-align: center; border-bottom: 1px solid #F1F5F9;
-      color: var(--sec-dark); white-space: nowrap;
-    }
-    th.align-left, td.align-left { text-align: left; }
-    tr:hover td { background: #FFF9FB; }
-    .loading-text { text-align: center; padding: 24px; color: #94A3B8; font-weight: 600; }
-
-    /* BADGES & PILLS */
-    .badge-cat-sd { background: #FFECF0; color: #ED0677; font-weight: 800; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; }
-    .badge-cat-nd { background: #E0F4FC; color: #0284C7; font-weight: 800; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; }
-    .badge-batch { background: #F1F5F9; color: #475569; font-weight: 800; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; }
-    .badge-hit { background: #D8EAD8; color: #1E561E; font-weight: 800; padding: 4px 10px; border-radius: 20px; font-size: 0.72rem; }
-    .badge-nothit { background: #FFE0E6; color: #ED0677; font-weight: 800; padding: 4px 10px; border-radius: 20px; font-size: 0.72rem; }
-    .badge-error { background: #FFE0E6; color: #ED0677; font-weight: 700; padding: 2px 7px; border-radius: 5px; font-size: 0.68rem; display: inline-block; margin: 1px; }
-    .route-count-badge { background: var(--sec-bg-pink); color: var(--primary); font-weight: 800; padding: 3px 9px; border-radius: 12px; font-size: 0.72rem; }
-    .route-tags-cell { white-space: normal !important; text-align: left !important; min-width: 280px; }
+    .anomaly-badge { background: var(--primary); color: #fff; padding: 4px 10px; border-radius: 20px; font-weight: 800; font-size: 0.8rem; }
+    .table-container { background: #fff; border-radius: 12px; border: 1px solid #EFEFEF; overflow-x: auto; -webkit-overflow-scrolling: touch; box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-bottom: 28px; }
+    .delay-scroll-box { max-height: 295px; overflow-y: auto; }
+    .delay-scroll-box thead th { position: sticky; top: 0; z-index: 5; background: var(--sec-bg-pink); }
+    table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+    th { background: var(--sec-bg-pink); color: var(--primary); padding: 12px 16px; font-size: 0.78rem; text-transform: uppercase; font-weight: 800; border-bottom: 2px solid #FFD0DC; text-align: center; vertical-align: middle; }
+    td { padding: 12px 16px; font-size: 0.86rem; border-bottom: 1px solid #F0F0F0; font-weight: 600; text-align: center; }
+    td.align-left, th.align-left { text-align: left; }
+    td.route-tags-cell { white-space: normal; text-align: left; line-height: 1.7; min-width: 320px; }
     .route-pill {
-      display: inline-block; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px;
-      padding: 2px 7px; font-size: 0.7rem; font-weight: 700; margin: 2px;
+      display: inline-block; background: #FFF4F7; color: var(--sec-dark); border: 1px solid #FFD0DC;
+      padding: 2px 9px; border-radius: 14px; font-size: 0.74rem; font-weight: 700; margin: 2px 4px 2px 0;
+    }
+    .route-count-badge {
+      background: var(--primary); color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 800;
+    }
+    tr:nth-child(even) { background-color: #FAFAFA; }
+    tr.grand-total { background: #FFF4F7; font-weight: 800; color: var(--primary); border-top: 2px solid var(--primary); }
+    tr.vendor-parent-row { background: #FFF5F8 !important; border-top: 2px solid #FFD0DC; font-weight: 800; }
+    tr.vendor-child-row { background: #FFFFFF !important; font-size: 0.83rem; color: #555; }
+    tr.vendor-child-row td { padding: 9px 16px; border-bottom: 1px dashed #EAEAEA; }
+    .route-indent { padding-left: 26px !important; color: #444; font-weight: 600; }
+    .badge-error { background: #FFE0E6; color: var(--primary); padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; display: inline-block; margin: 2px; }
+    .badge-hit { background: #D8EAD8; color: #1E561E; padding: 4px 10px; border-radius: 4px; font-size: 0.78rem; font-weight: 800; }
+    .badge-nothit { background: #FFE0E6; color: #ED0677; padding: 4px 10px; border-radius: 4px; font-size: 0.78rem; font-weight: 800; }
+    .badge-cat-sd { background: #FFEFA3; color: #524245; border: 1px solid #FFCB05; padding: 3px 8px; border-radius: 4px; font-size: 0.74rem; font-weight: 800; }
+    .badge-cat-nd { background: #E0F4FC; color: #0E4F6E; border: 1px solid #7ECCEE; padding: 3px 8px; border-radius: 4px; font-size: 0.74rem; font-weight: 800; }
+    .badge-batch { background: #F1F5F9; color: #524245; border: 1px solid #CBD5E1; padding: 3px 8px; border-radius: 4px; font-size: 0.74rem; font-weight: 800; }
+    .rank-badge { background: #524245; color: #fff; padding: 3px 9px; border-radius: 12px; font-size: 0.75rem; font-weight: 800; }
+    .rank-badge.top1 { background: var(--primary); }
+    .loading-text { padding: 20px; text-align: center; color: #888; font-weight: 600; }
+    .section-header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px; }
+    .sub-heading { color: var(--sec-dark); display: flex; align-items: center; gap: 8px; font-size: 1.05rem; flex-wrap: wrap; }
+    .sub-note { font-size: 0.78rem; font-weight: 600; color: #777; margin-left: 6px; }
+    .action-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .export-wrapper { background: #F9FAFC; padding: 8px; border-radius: 10px; margin-bottom: 22px; }
+
+    /* ================= RESPONSIVE WEB / TABLET / MOBILE ================= */
+    @media (max-width: 1180px) {
+      .filter-card { flex-wrap: wrap; }
+      .day-badge { margin-left: 0; }
     }
 
-    /* WEEKLY TOGGLES & GRAND TOTAL */
-    .view-toggle { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn-toggle, .btn-sub-toggle {
-      background: #fff; border: 1px solid #CBD5E1; color: #64748B; padding: 7px 14px;
-      border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .kpi-grid-5 { grid-template-columns: repeat(3, 1fr); }
     }
-    .btn-sub-toggle { padding: 5px 11px; font-size: 0.73rem; }
-    .btn-toggle.active, .btn-sub-toggle.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    tr.grand-total td { background: #FFF4F7 !important; font-weight: 800; color: var(--primary); border-top: 2px solid var(--primary); }
 
-    /* SLA VENDOR HIERARCHY & RANK */
-    tr.vendor-parent-row td { background: #FFF9FB; font-weight: 800; border-top: 1.5px solid #FFD0DC; }
-    tr.vendor-child-row td { background: #fff; font-size: 0.77rem; }
-    .route-indent { padding-left: 26px !important; color: #475569; font-weight: 600; }
-    .rank-badge { background: #F1F5F9; color: var(--sec-dark); font-weight: 800; padding: 3px 9px; border-radius: 8px; font-size: 0.74rem; }
-    .rank-badge.top1 { background: #FFE0E6; color: var(--primary); }
+    @media (max-width: 640px) {
+      header { padding: 10px 14px; }
+      .module-title { font-size: 0.95rem; }
+      nav { width: 100%; gap: 6px; }
+      nav button { font-size: 0.72rem; padding: 7px 10px; flex: 1 1 auto; justify-content: center; }
+
+      .container { margin: 14px auto; padding: 0 12px; }
+      .section-banner { font-size: 0.88rem; padding: 8px 6px; }
+
+      .filter-card, .filter-card-inline {
+        display: flex; width: 100%; padding: 12px; gap: 10px; flex-wrap: wrap;
+      }
+      .filter-group {
+        width: 100%; justify-content: space-between; font-size: 0.78rem;
+      }
+      .filter-group input, .filter-group select {
+        width: 60% !important; padding: 8px; font-size: 0.85rem;
+      }
+      .filter-card .btn-action,
+      .filter-card .btn-secondary,
+      .filter-card-inline .btn-action,
+      .filter-card-inline .btn-secondary {
+        flex: 1 1 45%; text-align: center; padding: 9px 10px;
+      }
+      .day-badge { width: 100%; text-align: center; margin-left: 0; }
+
+      .kpi-grid, .kpi-grid-5 { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .kpi-card { padding: 12px 8px; }
+      .kpi-card .label { font-size: 0.65rem; }
+      .kpi-card .value { font-size: 0.95rem; }
+
+      .sub-heading { font-size: 0.95rem; }
+      .action-btns { width: 100%; }
+      .action-btns button { flex: 1 1 auto; justify-content: center; font-size: 0.74rem; padding: 8px 10px; }
+
+      .view-toggle { width: 100%; }
+      .btn-toggle { flex: 1 1 48%; text-align: center; font-size: 0.75rem; padding: 8px 8px; }
+      .btn-sub-toggle { flex: 1 1 auto; text-align: center; font-size: 0.72rem; padding: 6px 8px; }
+
+      th { padding: 10px 12px; font-size: 0.72rem; }
+      td { padding: 10px 12px; font-size: 0.8rem; }
+      .export-wrapper { padding: 4px; }
+    }
   </style>
 </head>
 <body>
 
-  <!-- LOGIN OVERLAY -->
+  <!-- LOGIN SCREEN -->
   <div id="login-screen">
     <div class="login-box">
-      <div class="login-logo"><i class="fa-solid fa-plane-up"></i></div>
+      <div class="login-icon"><i class="fa-solid fa-plane-up"></i></div>
       <h2>Airfreight Jatimbalinusra</h2>
-      <p>Sign in untuk mengakses monitoring operasional &amp; performa SLA Jatimbalinusra.</p>
+      <p>Monitoring Dashboard — Sign In Required</p>
       <form onsubmit="handleLogin(event)">
         <div class="login-field">
-          <label>Email</label>
-          <input type="email" id="login-email" required placeholder="nama@perusahaan.com">
+          <label>EMAIL (ID)</label>
+          <input type="email" id="login-email" placeholder="ops@company.com" required>
         </div>
         <div class="login-field">
-          <label>Password</label>
-          <input type="password" id="login-password" required placeholder="••••••••">
+          <label>PASSWORD</label>
+          <input type="password" id="login-password" placeholder="••••••••" required>
         </div>
-        <button type="submit" id="btn-login-submit" class="btn-login">Sign In</button>
-        <div id="login-error" class="login-error"></div>
+        <button type="submit" class="btn-login" id="btn-login-submit">Sign In</button>
+        <div id="login-error"></div>
       </form>
+      <a href="index.html" class="login-back-link"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
     </div>
   </div>
 
-  <!-- MAIN APPLICATION -->
-  <div id="app-wrapper" style="display:none;">
+  <!-- MAIN DASHBOARD -->
+  <div id="app-wrapper">
     <header>
-      <div class="brand"><i class="fa-solid fa-plane-up"></i> AIRFREIGHT JATIMBALINUSRA</div>
-      <div class="header-actions">
-        <span class="sync-badge" id="sync-badge"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</span>
-        <a href="airfreight.html" class="btn-nav"><i class="fa-solid fa-arrow-left"></i> Airfreight Hub</a>
-        <a href="index.html" class="btn-nav"><i class="fa-solid fa-house"></i> Home</a>
-        <button onclick="handleLogout()" class="btn-nav"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+      <div class="brand">
+        <div class="module-title"><i class="fa-solid fa-plane-up"></i> AIRFREIGHT MONITORING</div>
+        <span class="region-pill">JATIMBALINUSRA</span>
+        <span id="sync-badge" class="sync-status"><i class="fa-solid fa-spinner fa-spin"></i> Loading DB...</span>
       </div>
+      <nav>
+        <button id="nav-dashboard" class="active" onclick="switchTab('dashboard', this)"><i class="fa-solid fa-chart-pie"></i> Dashboard</button>
+        <button id="nav-weekly" onclick="switchTab('weekly', this)"><i class="fa-solid fa-calendar-week"></i> Weekly Analysis</button>
+        <button id="nav-issues" onclick="switchTab('issues', this)"><i class="fa-solid fa-bullhorn"></i> Update &amp; Issue</button>
+        <button id="nav-sla" onclick="switchTab('sla', this)"><i class="fa-solid fa-stopwatch"></i> SLA Performance</button>
+        <button onclick="window.location.href='airfreight.html'" class="btn-home"><i class="fa-solid fa-arrow-left"></i> Hub</button>
+        <button onclick="window.location.href='index.html'" class="btn-home"><i class="fa-solid fa-house"></i> Home</button>
+        <button onclick="handleLogout()" class="btn-logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+      </nav>
     </header>
-
-    <nav>
-      <button class="active" onclick="switchTab('dashboard', this)"><i class="fa-solid fa-chart-pie"></i> Dashboard</button>
-      <button onclick="switchTab('weekly', this)"><i class="fa-solid fa-calendar-week"></i> Weekly Analysis</button>
-      <button onclick="switchTab('issues', this)"><i class="fa-solid fa-triangle-exclamation"></i> Update &amp; Issue</button>
-      <button onclick="switchTab('sla', this)"><i class="fa-solid fa-stopwatch"></i> SLA Performance</button>
-    </nav>
 
     <div class="container">
       <!-- TAB 1: DASHBOARD -->
       <div id="page-dashboard" class="tab-page active-page">
-        <div class="filter-card-inline">
+        <div class="filter-card">
           <div class="filter-group"><span>START DATE</span><input type="date" id="start-date"></div>
           <div class="filter-group"><span>END DATE</span><input type="date" id="end-date"></div>
           <div class="filter-group"><span>CATEGORY</span>
             <select id="dash-cat-filter" onchange="syncCategoryFilter('dash-cat-filter'); applyFilter(true);">
               <option value="ALL">All (SD &amp; ND)</option>
-              <option value="SD">SD — SUB Batch 1 Priority (H+0)</option>
-              <option value="ND">ND — Regular / Batch 2 (H+1)</option>
+              <option value="SD">SD (SUB Batch 1 Priority)</option>
+              <option value="ND">ND (Regular / Batch 2)</option>
             </select>
           </div>
           <button onclick="applyFilter(true)" class="btn-action"><i class="fa-solid fa-filter"></i> Apply Filter</button>
-          <button onclick="resetAllDates()" class="btn-secondary">Latest Month</button>
+          <button onclick="resetAllDates()" class="btn-secondary">Show All</button>
           <div class="day-badge" id="day-count">-</div>
         </div>
 
@@ -289,7 +285,7 @@
           <span class="anomaly-badge" id="anomaly-count-badge">0 Errors</span>
         </div>
 
-        <!-- 1. BREAKDOWN BY VENDOR -->
+        <!-- 1. BREAKDOWN BY VENDOR (SORT BY HIGHEST EST. TOTAL COST) -->
         <div class="section-header-bar">
           <h3 class="sub-heading"><i class="fa-solid fa-truck-ramp-box"></i> Breakdown By Vendor <span class="sub-note">(Sorted by Highest Est. Total Cost)</span></h3>
           <div class="action-btns">
@@ -340,7 +336,7 @@
           </div>
         </div>
 
-        <!-- 3. BREAKDOWN BY ROUTE -->
+        <!-- 3. BREAKDOWN BY ROUTE (SORT BY HIGHEST CPP) -->
         <div class="section-header-bar">
           <h3 class="sub-heading"><i class="fa-solid fa-route"></i> Breakdown By Route <span class="sub-note">(Sorted by Highest CPP)</span></h3>
           <div class="action-btns">
@@ -413,7 +409,7 @@
             </select>
           </div>
           <div class="filter-group"><span>YEAR</span><input type="number" id="weekly-year" value="2026" style="width: 90px;"></div>
-          <button onclick="loadWeeklyMonth()" class="btn-action"><i class="fa-solid fa-chart-line"></i> Generate Report</button>
+          <button onclick="renderWeeklyTable()" class="btn-action"><i class="fa-solid fa-chart-line"></i> Generate Report</button>
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px; flex-wrap:wrap; gap:10px;">
@@ -455,12 +451,12 @@
           <div class="filter-group"><span>CATEGORY</span>
             <select id="issue-cat-filter" onchange="syncCategoryFilter('issue-cat-filter'); renderIssueLogs(true);">
               <option value="ALL">All (SD &amp; ND)</option>
-              <option value="SD">SD — SUB Batch 1 Priority (H+0)</option>
-              <option value="ND">ND — Regular / Batch 2 (H+1)</option>
+              <option value="SD">SD (SUB Batch 1 Priority)</option>
+              <option value="ND">ND (Regular / Batch 2)</option>
             </select>
           </div>
           <button onclick="renderIssueLogs(true)" class="btn-action"><i class="fa-solid fa-magnifying-glass"></i> Check Anomaly Logs</button>
-          <button onclick="resetAllDates()" class="btn-secondary">Latest Month</button>
+          <button onclick="resetAllDates()" class="btn-secondary">Show All</button>
           <div class="day-badge" id="issue-day-count">-</div>
         </div>
 
@@ -509,12 +505,12 @@
             <div class="filter-group"><span>CATEGORY</span>
               <select id="sla-cat-filter" onchange="syncCategoryFilter('sla-cat-filter'); renderAllSlaTables(true);">
                 <option value="ALL">All (SD &amp; ND)</option>
-                <option value="SD">SD — SUB Batch 1 Priority (Target H+0)</option>
-                <option value="ND">ND — Regular / Batch 2 (Target H+1)</option>
+                <option value="SD">SD (SUB Batch 1 Priority | H+0)</option>
+                <option value="ND">ND (Regular / Batch 2 | H+1)</option>
               </select>
             </div>
             <button onclick="renderAllSlaTables(true)" class="btn-action"><i class="fa-solid fa-stopwatch"></i> Calculate SLA</button>
-            <button onclick="resetAllDates()" class="btn-secondary">Latest Month</button>
+            <button onclick="resetAllDates()" class="btn-secondary">Show All</button>
             <div class="day-badge" id="sla-day-count">-</div>
           </div>
           <div class="action-btns">
@@ -524,7 +520,7 @@
         </div>
 
         <div id="sla-export-area" style="background:#F9FAFC; padding:10px; border-radius:8px;">
-          <div class="section-banner">AIRFREIGHT JATIMBALINUSRA SLA PERFORMANCE (SD = H+0 | ND = H+1 BY ROUTE &amp; BATCH)</div>
+          <div class="section-banner">AIRFREIGHT JATIMBALINUSRA SLA PERFORMANCE (SD SUB B1 = H+0 | ND OTHER = H+1)</div>
           <div class="kpi-grid-5">
             <div class="kpi-card"><div class="label">Evaluated SMU</div><div class="value" id="sla-kpi-total">0</div></div>
             <div class="kpi-card"><div class="label">Hit SLA (On-Time)</div><div class="value" style="color:#1E561E;" id="sla-kpi-hit">0</div></div>
@@ -545,7 +541,7 @@
               <table id="sla-cat-table">
                 <thead>
                   <tr>
-                    <th class="align-left">Service Category</th><th>Service Scope &amp; Target</th><th>Evaluated SMU</th>
+                    <th class="align-left">Service Category</th><th>Origin Scope &amp; Target</th><th>Evaluated SMU</th>
                     <th>Hit SLA</th><th>Not Hit (Delay)</th><th>Avg Actual Days</th><th>SLA Achievement (%)</th>
                   </tr>
                 </thead>
@@ -652,7 +648,7 @@
               <thead>
                 <tr>
                   <th class="align-left">SMU No.</th><th>Batch</th><th>Category</th><th class="align-left">Route</th><th class="align-left">Vendor</th>
-                  <th>Flight</th><th>Pre-Alert</th><th>ATD</th><th>Target</th><th>Actual</th><th>Delay</th><th>Status</th>
+                  <th>Flight</th><th>Pre-Alert (C)</th><th>ATD (T)</th><th>Target</th><th>Actual</th><th>Delay</th><th>Status</th>
                 </tr>
               </thead>
               <tbody id="sla-delay-table-body"><tr><td colspan="12" class="loading-text">No delay data.</td></tr></tbody>
@@ -667,21 +663,8 @@
     /* ================= SUPABASE CONFIGURATION ================= */
     const SUPABASE_URL = 'https://jskezklvpaxgkyuynmqe.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_HFq9qTmT2ccAehYXVeUNWw_tPeFBmO1';
-    const TABLE_NAME = 'airfreight_jatimbalinusra';
     const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const SELECTED_COLS = [
-      'row_num', 'batch', 'pre_alert_date', 'smu_no', 'origin', 'destination',
-      'gross_weight', 'parcel_qty', 'vendor', 'flight_number',
-      'category', 'af_performance', 'atd_date', 'ata_date',
-      'rate_outgoing', 'est_cost_outgoing', 'est_cost_incoming', 'est_total_cost'
-    ].join(',');
-
-    /* ================= JATIMBALINUSRA SLA RULES =================
-       - Batch 2 (selain Batch 1): Semua rute = ND (H+1)
-       - Batch 1: Origin SURABAYA ke 6 tujuan di bawah ini = SD (H+0),
-         sisanya = ND (H+1)
-    ============================================================== */
     const JBN_BATCH1_SD_DEST_FROM_SURABAYA = [
       'MATARAM',
       'KUPANG',
@@ -691,39 +674,15 @@
       'BANJARMASIN'
     ];
 
-    function normalizeBatch(batchVal) {
-      var b = String(batchVal || '').toUpperCase().replace('BATCH', '').trim();
-      if (b === '1' || b === '2' || b === '3') return b;
-      return b || '-';
-    }
-
-    function determineJbnCategory(batchVal, originCity, destCity) {
-      var bNorm = normalizeBatch(batchVal);
-      if (bNorm !== '1') return 'ND';
-
-      var origNorm = String(originCity || '').toUpperCase().replace(/\s+/g, ' ').trim();
-      var destNorm = String(destCity || '').toUpperCase().replace(/\s+/g, ' ').trim();
-
-      if (origNorm === 'SURABAYA' && JBN_BATCH1_SD_DEST_FROM_SURABAYA.indexOf(destNorm) !== -1) {
-        return 'SD';
-      }
-      return 'ND';
-    }
-
     var allRows = [];
-    var loadedStartIso = null;
-    var loadedEndIso = null;
-    var defaultStartIso = null;
-    var defaultEndIso = null;
     var activeWeeklyView = "vendor";
     var activeMetricView = "all";
     var currentSlaRawList = [];
-    var isFetching = false;
 
     window.onload = async function() {
       const { data: { session } } = await sbClient.auth.getSession();
       if (session) {
-        initLatestMonthAndLoad();
+        showAppAndFetchData();
       }
     };
 
@@ -744,7 +703,7 @@
       if (error) {
         errEl.innerText = "Login failed: " + error.message;
       } else {
-        initLatestMonthAndLoad();
+        showAppAndFetchData();
       }
     }
 
@@ -767,133 +726,38 @@
       return dd + "/" + mm + "/" + d.getFullYear();
     }
 
-    function mapRawItem(item) {
-      var cDate = parseIsoToLocal(item.pre_alert_date);
-      var atdDate = parseIsoToLocal(item.atd_date);
-      var ataDate = parseIsoToLocal(item.ata_date);
-
-      var smuVal = item.smu_no || '';
-      var batchVal = normalizeBatch(item.batch);
-      var originRaw = item.origin || 'UNKNOWN';
-      var destRaw = item.destination || 'UNKNOWN';
-      var gw = parseFloat(item.gross_weight) || 0;
-      var parcel = parseFloat(item.parcel_qty) || 0;
-      var vendorRaw = item.vendor || 'Unassigned Vendor';
-      var flightVal = item.flight_number || '';
-      var catVal = determineJbnCategory(batchVal, originRaw, destRaw);
-      var afPerfVal = item.af_performance || '';
-      var rateOut = parseFloat(item.rate_outgoing) || 0;
-      var costOut = parseFloat(item.est_cost_outgoing) || 0;
-      var costIn = parseFloat(item.est_cost_incoming) || 0;
-      var costTotal = parseFloat(item.est_total_cost) || 0;
-
-      var issues = [];
-      if (smuVal === '') issues.push("Missing SMU");
-      if (batchVal === '-') issues.push("Missing Batch");
-      if (originRaw === 'UNKNOWN') issues.push("Missing Origin");
-      if (destRaw === 'UNKNOWN') issues.push("Missing Destination");
-      if (vendorRaw === 'Unassigned Vendor') issues.push("Missing Vendor");
-      if (flightVal === '') issues.push("Missing Flight");
-      if (gw <= 0) issues.push("Missing/0 Weight");
-      if (parcel <= 0) issues.push("Missing/0 Parcel");
-      if (!atdDate) issues.push("Missing ATD");
-      if (costTotal <= 0) issues.push("Missing/0 Total Cost");
-
-      return {
-        cTime: cDate ? cDate.getTime() : null,
-        cDisp: fmtDisplayDate(cDate),
-        cYear: cDate ? cDate.getFullYear() : null,
-        cMonth: cDate ? (cDate.getMonth() + 1) : null,
-        cDay: cDate ? cDate.getDate() : null,
-        atdTime: atdDate ? atdDate.getTime() : null,
-        atdDisp: fmtDisplayDate(atdDate),
-        ataDisp: fmtDisplayDate(ataDate),
-        smu: smuVal,
-        batch: batchVal,
-        origin: originRaw,
-        dest: destRaw,
-        gw: gw,
-        parcel: parcel,
-        vendor: vendorRaw,
-        flight: flightVal,
-        category: catVal,
-        afPerf: afPerfVal,
-        rateOut: rateOut,
-        costOut: costOut,
-        costIn: costIn,
-        costTotal: costTotal,
-        issues: issues
-      };
+    function normalizeBatch(batchVal) {
+      var b = String(batchVal || '').toUpperCase().replace('BATCH', '').trim();
+      return b || '-';
     }
 
-    async function initLatestMonthAndLoad() {
+    function resolveJatimbalinusraCategory(batchVal, originStr, destStr) {
+      var bNorm = normalizeBatch(batchVal);
+      if (bNorm !== '1') return 'ND';
+
+      var origUp = String(originStr || '').toUpperCase().replace(/\s+/g, ' ').trim();
+      var destUp = String(destStr || '').toUpperCase().replace(/\s+/g, ' ').trim();
+      if (origUp === 'SURABAYA' && JBN_BATCH1_SD_DEST_FROM_SURABAYA.indexOf(destUp) !== -1) {
+        return 'SD';
+      }
+      return 'ND';
+    }
+
+    async function showAppAndFetchData() {
       document.getElementById("login-screen").style.display = "none";
       document.getElementById("app-wrapper").style.display = "block";
       var badge = document.getElementById("sync-badge");
-      badge.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Detecting latest period...";
-
-      try {
-        const { data: latestData, error: latestErr } = await sbClient
-          .from(TABLE_NAME)
-          .select('pre_alert_date')
-          .not('pre_alert_date', 'is', null)
-          .order('pre_alert_date', { ascending: false })
-          .limit(1);
-
-        if (latestErr) throw latestErr;
-
-        var refDate = new Date();
-        if (latestData && latestData.length > 0 && latestData[0].pre_alert_date) {
-          var parsedMax = parseIsoToLocal(latestData[0].pre_alert_date);
-          if (parsedMax) refDate = parsedMax;
-        }
-
-        var y = refDate.getFullYear();
-        var m = refDate.getMonth();
-        var lastDay = new Date(y, m + 1, 0);
-        defaultStartIso = y + "-" + String(m + 1).padStart(2, "0") + "-01";
-        defaultEndIso = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(lastDay.getDate()).padStart(2, "0");
-
-        syncDateInputs(defaultStartIso, defaultEndIso);
-        document.getElementById("weekly-month").value = String(m + 1);
-        document.getElementById("weekly-year").value = String(y);
-
-        await ensureDataLoadedForRange(defaultStartIso, defaultEndIso);
-        renderAllViews();
-      } catch (err) {
-        badge.style.background = "#FFE0E6";
-        badge.style.color = "#ED0677";
-        badge.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> DB Error: " + err.message;
-      }
-    }
-
-    async function ensureDataLoadedForRange(sIso, eIso) {
-      if (!sIso || !eIso) return;
-      if (loadedStartIso && loadedEndIso && sIso >= loadedStartIso && eIso <= loadedEndIso && allRows.length > 0) {
-        return;
-      }
-      if (isFetching) return;
-      isFetching = true;
-
-      var badge = document.getElementById("sync-badge");
-      badge.style.background = "#FFF4F7";
-      badge.style.color = "var(--primary)";
-      badge.style.borderColor = "#FFD0DC";
 
       try {
         let fetched = [];
         let from = 0;
         const step = 1000;
-
         while (true) {
-          badge.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Loading (" + fetched.length.toLocaleString("en-US") + " rows)...";
           const { data, error } = await sbClient
-            .from(TABLE_NAME)
-            .select(SELECTED_COLS)
-            .gte('pre_alert_date', sIso)
-            .lte('pre_alert_date', eIso)
+            .from('airfreight_jatimbalinusra')
+            .select('*')
+            .order('row_num', { ascending: true })
             .range(from, from + step - 1);
-
           if (error) throw error;
           if (!data || data.length === 0) break;
           fetched = fetched.concat(data);
@@ -901,29 +765,96 @@
           from += step;
         }
 
-        allRows = fetched.map(mapRawItem);
-        loadedStartIso = sIso;
-        loadedEndIso = eIso;
+        allRows = [];
+        var maxDate = null;
+
+        for (var i = 0; i < fetched.length; i++) {
+          var item = fetched[i];
+          var cDate = parseIsoToLocal(item.pre_alert_date);
+          var atdDate = parseIsoToLocal(item.atd_date);
+          var ataDate = parseIsoToLocal(item.ata_date);
+
+          var smuVal = item.smu_no || '';
+          var batchVal = normalizeBatch(item.batch);
+          var originRaw = item.origin || 'UNKNOWN';
+          var destRaw = item.destination || 'UNKNOWN';
+          var gw = parseFloat(item.gross_weight) || 0;
+          var parcel = parseFloat(item.parcel_qty) || 0;
+          var vendorRaw = item.vendor || 'Unassigned Vendor';
+          var flightVal = item.flight_number || '';
+          var catVal = resolveJatimbalinusraCategory(batchVal, originRaw, destRaw);
+          var afPerfVal = item.af_performance || '';
+          var rateOut = parseFloat(item.rate_outgoing) || 0;
+          var costOut = parseFloat(item.est_cost_outgoing) || 0;
+          var costIn = parseFloat(item.est_cost_incoming) || 0;
+          var costTotal = parseFloat(item.est_total_cost) || (costOut + costIn);
+
+          if (cDate && (!maxDate || cDate.getTime() > maxDate.getTime())) {
+            maxDate = cDate;
+          }
+
+          var issues = [];
+          if (smuVal === '') issues.push("Missing SMU");
+          if (batchVal === '-') issues.push("Missing Batch");
+          if (originRaw === 'UNKNOWN') issues.push("Missing Origin");
+          if (destRaw === 'UNKNOWN') issues.push("Missing Destination");
+          if (vendorRaw === 'Unassigned Vendor') issues.push("Missing Vendor");
+          if (flightVal === '') issues.push("Missing Flight");
+          if (gw <= 0) issues.push("Missing/0 Weight");
+          if (parcel <= 0) issues.push("Missing/0 Parcel");
+          if (!atdDate) issues.push("Missing ATD");
+          if (costTotal <= 0) issues.push("Missing/0 Total Cost");
+
+          allRows.push({
+            cTime: cDate ? cDate.getTime() : null,
+            cDisp: fmtDisplayDate(cDate),
+            cYear: cDate ? cDate.getFullYear() : null,
+            cMonth: cDate ? (cDate.getMonth() + 1) : null,
+            cDay: cDate ? cDate.getDate() : null,
+            atdTime: atdDate ? atdDate.getTime() : null,
+            atdDisp: fmtDisplayDate(atdDate),
+            ataDisp: fmtDisplayDate(ataDate),
+            smu: smuVal,
+            batch: batchVal,
+            origin: originRaw,
+            dest: destRaw,
+            gw: gw,
+            parcel: parcel,
+            vendor: vendorRaw,
+            flight: flightVal,
+            category: catVal,
+            afPerf: afPerfVal,
+            rateOut: rateOut,
+            costOut: costOut,
+            costIn: costIn,
+            costTotal: costTotal,
+            issues: issues
+          });
+        }
 
         badge.style.background = "#D8EAD8";
         badge.style.color = "#1E561E";
         badge.style.borderColor = "#2D5B2D";
-        badge.innerHTML = "<i class='fa-solid fa-circle-check'></i> " + allRows.length.toLocaleString("en-US") + " Rows (" + sIso + " → " + eIso + ")";
-      } catch (err) {
-        badge.style.background = "#FFE0E6";
-        badge.style.color = "#ED0677";
-        badge.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> DB Error: " + err.message;
-        throw err;
-      } finally {
-        isFetching = false;
-      }
-    }
+        badge.innerHTML = "<i class='fa-solid fa-circle-check'></i> " + allRows.length.toLocaleString("en-US") + " Rows Loaded";
 
-    function renderAllViews() {
-      applyFilter(false);
-      renderWeeklyTable();
-      renderIssueLogs(false);
-      renderAllSlaTables(false);
+        if (maxDate) {
+          var y = maxDate.getFullYear();
+          var m = maxDate.getMonth();
+          var lastDay = new Date(y, m + 1, 0);
+          var sIso = y + "-" + String(m + 1).padStart(2, "0") + "-01";
+          var eIso = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(lastDay.getDate()).padStart(2, "0");
+          syncDateInputs(sIso, eIso);
+          document.getElementById("weekly-month").value = String(m + 1);
+          document.getElementById("weekly-year").value = String(y);
+        }
+
+        applyFilter(false);
+        renderWeeklyTable();
+        renderIssueLogs(false);
+        renderAllSlaTables(false);
+      } catch (err) {
+        badge.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> DB Error: " + err.message;
+      }
     }
 
     function syncCategoryFilter(sourceId) {
@@ -942,14 +873,14 @@
       document.getElementById("sla-end-date").value = eVal;
     }
 
-    async function resetAllDates() {
-      if (!defaultStartIso || !defaultEndIso) return;
-      syncDateInputs(defaultStartIso, defaultEndIso);
+    function resetAllDates() {
+      syncDateInputs("", "");
       document.getElementById("dash-cat-filter").value = "ALL";
       document.getElementById("issue-cat-filter").value = "ALL";
       document.getElementById("sla-cat-filter").value = "ALL";
-      await ensureDataLoadedForRange(defaultStartIso, defaultEndIso);
-      renderAllViews();
+      applyFilter(false);
+      renderIssueLogs(false);
+      renderAllSlaTables(false);
     }
 
     function switchTab(tabName, btnElem) {
@@ -983,28 +914,16 @@
     }
 
     /* 1. DASHBOARD */
-    async function applyFilter(syncOthers) {
+    function applyFilter(syncOthers) {
       var sStr = document.getElementById("start-date").value;
       var eStr = document.getElementById("end-date").value;
       var catFilter = document.getElementById("dash-cat-filter").value;
 
       if (syncOthers) {
-        if (!sStr || !eStr) {
-          alert("Pilih Start Date dan End Date terlebih dahulu.");
-          return;
-        }
-        await ensureDataLoadedForRange(sStr, eStr);
         syncDateInputs(sStr, eStr);
-        var pDate = parseIsoToLocal(sStr);
-        if (pDate) {
-          document.getElementById("weekly-month").value = String(pDate.getMonth() + 1);
-          document.getElementById("weekly-year").value = String(pDate.getFullYear());
-        }
-        renderWeeklyTable();
         renderIssueLogs(false);
         renderAllSlaTables(false);
       }
-
       var sTime = sStr ? new Date(sStr + "T00:00:00").getTime() : null;
       var eTime = eStr ? new Date(eStr + "T23:59:59").getTime() : null;
       document.getElementById("day-count").innerText = calcDaysLabel(sStr, eStr);
@@ -1059,7 +978,7 @@
       }
 
       document.getElementById("kpi-smu").innerText = grandSmu.toLocaleString("id-ID");
-      document.getElementById("kpi-cat-split").innerText = "SD: " + sdSmu.toLocaleString("id-ID") + " | ND: " + ndSmu.toLocaleString("id-ID");
+      document.getElementById("kpi-cat-split").innerText = "SD (SUB B1): " + sdSmu.toLocaleString("id-ID") + " | ND: " + ndSmu.toLocaleString("id-ID");
       document.getElementById("kpi-gw").innerText = Math.round(grandGw).toLocaleString("id-ID") + " KG";
       document.getElementById("kpi-avg-gw").innerText = "Avg: " + (grandSmu > 0 ? (grandGw / grandSmu).toFixed(1) : "0") + " KG/SMU";
       document.getElementById("kpi-parcel").innerText = grandParcel.toLocaleString("id-ID");
@@ -1071,7 +990,7 @@
       document.getElementById("kpi-cost-total").innerText = fmtRp(grandTotal);
       document.getElementById("kpi-cpkg").innerText = "CPKG: " + fmtRp(grandGw > 0 ? grandTotal / grandGw : 0);
 
-      // BREAKDOWN BY VENDOR
+      // BREAKDOWN BY VENDOR (SORT BY HIGHEST EST. TOTAL COST)
       var vHtml = "";
       var vendorKeys = Object.keys(vendorMap).sort(function(a, b) { return vendorMap[b].tot - vendorMap[a].tot; });
       for (var vk = 0; vk < vendorKeys.length; vk++) {
@@ -1107,7 +1026,7 @@
       }
       document.getElementById("vendor-routes-table-body").innerHTML = vrHtml || "<tr><td colspan='4' class='loading-text'>No route coverage data found.</td></tr>";
 
-      // BREAKDOWN BY ROUTE
+      // BREAKDOWN BY ROUTE (SORT BY HIGHEST CPP)
       var rHtml = "";
       var routeKeys = Object.keys(routeMap).sort(function(a, b) {
         var cppA = routeMap[a].parcel > 0 ? (routeMap[a].tot / routeMap[a].parcel) : 0;
@@ -1160,18 +1079,6 @@
     }
 
     /* 2. WEEKLY ANALYSIS */
-    async function loadWeeklyMonth() {
-      var m = parseInt(document.getElementById("weekly-month").value, 10);
-      var y = parseInt(document.getElementById("weekly-year").value, 10);
-      var lastDay = new Date(y, m, 0);
-      var sIso = y + "-" + String(m).padStart(2, "0") + "-01";
-      var eIso = y + "-" + String(m).padStart(2, "0") + "-" + String(lastDay.getDate()).padStart(2, "0");
-
-      await ensureDataLoadedForRange(sIso, eIso);
-      syncDateInputs(sIso, eIso);
-      renderAllViews();
-    }
-
     function switchWeeklyView(viewType) {
       activeWeeklyView = viewType;
       document.getElementById("btn-view-vendor").classList.toggle("active", viewType === "vendor");
@@ -1308,22 +1215,16 @@
     }
 
     /* 3. UPDATE & ISSUE */
-    async function renderIssueLogs(syncOthers) {
+    function renderIssueLogs(syncOthers) {
       var sStr = document.getElementById("issue-start-date").value;
       var eStr = document.getElementById("issue-end-date").value;
       var catFilter = document.getElementById("issue-cat-filter").value;
 
       if (syncOthers) {
-        if (!sStr || !eStr) {
-          alert("Pilih Start Date dan End Date terlebih dahulu.");
-          return;
-        }
-        await ensureDataLoadedForRange(sStr, eStr);
         syncDateInputs(sStr, eStr);
         applyFilter(false);
         renderAllSlaTables(false);
       }
-
       var sTime = sStr ? new Date(sStr + "T00:00:00").getTime() : null;
       var eTime = eStr ? new Date(eStr + "T23:59:59").getTime() : null;
       document.getElementById("issue-day-count").innerText = calcDaysLabel(sStr, eStr);
@@ -1365,31 +1266,25 @@
       }
     }
 
-    /* 4. SLA PERFORMANCE (SD = H+0 | ND = H+1) */
-    async function renderAllSlaTables(syncOthers) {
+    /* 4. SLA PERFORMANCE (SD SUB B1 = H+0 | ND OTHER = H+1) */
+    function renderAllSlaTables(syncOthers) {
       var sStr = document.getElementById("sla-start-date").value;
       var eStr = document.getElementById("sla-end-date").value;
       var catFilter = document.getElementById("sla-cat-filter").value;
 
       if (syncOthers) {
-        if (!sStr || !eStr) {
-          alert("Pilih Start Date dan End Date terlebih dahulu.");
-          return;
-        }
-        await ensureDataLoadedForRange(sStr, eStr);
         syncDateInputs(sStr, eStr);
         applyFilter(false);
         renderIssueLogs(false);
       }
-
       var sTime = sStr ? new Date(sStr + "T00:00:00").getTime() : null;
       var eTime = eStr ? new Date(eStr + "T23:59:59").getTime() : null;
       document.getElementById("sla-day-count").innerText = calcDaysLabel(sStr, eStr);
 
       var summary = { totalSmu: 0, hitSmu: 0, notHitSmu: 0, totalDays: 0 };
       var byCategory = {
-        "SD": { label: "SD — SUB Batch 1 Priority (6 Cities)", scope: "Same Day Target (H+0)", total: 0, hit: 0, notHit: 0, sumDays: 0 },
-        "ND": { label: "ND — Regular / Batch 2", scope: "Next Day Target (H+1)", total: 0, hit: 0, notHit: 0, sumDays: 0 }
+        "SD": { label: "SD (Same Day)", scope: "Batch 1 Origin SUB → 6 Priority Cities (Target H+0)", total: 0, hit: 0, notHit: 0, sumDays: 0 },
+        "ND": { label: "ND (Next Day)", scope: "Other Jatimbalinusra Routes / Batch 2 (Target H+1)", total: 0, hit: 0, notHit: 0, sumDays: 0 }
       };
       var byRoute = {}, byVendor = {};
       var byWeek = {
@@ -1616,7 +1511,7 @@
       }
 
       var q = String.fromCharCode(34);
-      var csvRows = ["SMU No.,Batch,Category,Origin,Destination,Route,Vendor,Flight Number,Gross Weight (KG),Parcel,Week Period,Pre-Alert Date,ATD,ATA,Target SLA (Days),Actual PA->ATD (Days),Delay (Days),SLA Status"];
+      var csvRows = ["SMU No.,Batch,Category,Origin,Destination,Route,Vendor,Flight Number,Gross Weight (KG),Parcel,Week Period,Pre-Alert Date (C),ATD (T),ATA (U),Target SLA (Days),Actual PA->ATD (Days),Delay (Days),SLA Status"];
       for (var i = 0; i < listToExport.length; i++) {
         var item = listToExport[i];
         var row = [
