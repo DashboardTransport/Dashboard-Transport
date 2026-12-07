@@ -167,6 +167,11 @@
       background: var(--sec-bg-pink); color: var(--primary); font-weight: 800; font-size: 0.74rem;
     }
     .rank-top { background: var(--primary); color: #fff; }
+    .vendor-tags-cell { white-space: normal !important; text-align: left !important; min-width: 190px; }
+    .vendor-mini-pill {
+      display: inline-block; background: #FFF4F7; color: var(--sec-dark); border: 1px solid #FFD0DC;
+      border-radius: 6px; padding: 2px 7px; font-size: 0.7rem; font-weight: 700; margin: 2px;
+    }
     .route-count-badge {
       background: var(--sec-bg-pink); color: var(--primary); font-weight: 800;
       padding: 3px 9px; border-radius: 12px; font-size: 0.72rem;
@@ -410,11 +415,11 @@
               <tr>
                 <th>Rank</th>
                 <th class="align-left">Route (Origin - Destination)</th>
+                <th class="align-left">Vendor</th>
                 <th>Total Weight (KG)</th>
                 <th>Total SMU</th>
                 <th>Total Parcel</th>
                 <th>Est. Total Cost</th>
-                <th>Est. KG Based (KG / SMU)</th>
                 <th>Est. Cost / KG</th>
               </tr>
             </thead>
@@ -675,12 +680,13 @@
             vendorMap[vName].routes[routeName] = (vendorMap[vName].routes[routeName] || 0) + smuCnt;
 
             if (!routeMap[routeName]) {
-              routeMap[routeName] = { smu: 0, gw: 0, parcel: 0, cost: 0 };
+              routeMap[routeName] = { smu: 0, gw: 0, parcel: 0, cost: 0, vendors: {} };
             }
             routeMap[routeName].smu += smuCnt;
             routeMap[routeName].gw += rGw;
             routeMap[routeName].parcel += rParcel;
             routeMap[routeName].cost += rCost;
+            routeMap[routeName].vendors[vName] = (routeMap[routeName].vendors[vName] || 0) + rGw;
           }
         }
 
@@ -726,18 +732,21 @@
       for (let rIdx = 0; rIdx < topRoutes.length; rIdx++) {
         const rKey = topRoutes[rIdx];
         const rd = routeMap[rKey];
-        const kgPerSmu = rd.smu > 0 ? (rd.gw / rd.smu).toFixed(1) : '0.0';
         const costPerKg = rd.gw > 0 ? rd.cost / rd.gw : 0;
         const rankClass = rIdx < 3 ? 'rank-badge rank-top' : 'rank-badge';
+        const sortedVendors = Object.keys(rd.vendors).sort((a, b) => rd.vendors[b] - rd.vendors[a]);
+        const vendorPills = sortedVendors.map(vn =>
+          "<span class='vendor-mini-pill'>" + vn + "</span>"
+        ).join(' ');
 
         top10Html += "<tr>" +
           "<td><span class='" + rankClass + "'>" + (rIdx + 1) + "</span></td>" +
           "<td class='align-left'><b>" + rKey + "</b></td>" +
+          "<td class='vendor-tags-cell'>" + (vendorPills || '-') + "</td>" +
           "<td style='color:var(--primary); font-weight:800;'>" + Math.round(rd.gw).toLocaleString('id-ID') + " KG</td>" +
           "<td>" + rd.smu.toLocaleString('id-ID') + "</td>" +
           "<td>" + rd.parcel.toLocaleString('id-ID') + "</td>" +
           "<td style='font-weight:800;'>" + fmtRp(rd.cost) + "</td>" +
-          "<td>" + kgPerSmu + " KG / SMU</td>" +
           "<td>" + fmtRp(costPerKg) + " / KG</td>" +
           "</tr>";
       }
