@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Airfreight — All Region Summary</title>
+  <title>Transport Control Tower — Portal</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
       --primary: #ED0677;
@@ -21,7 +20,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Plus Jakarta Sans", sans-serif; }
     body { background: var(--bg-body); color: var(--sec-dark); min-height: 100vh; display: flex; flex-direction: column; }
 
-    /* LOGIN OVERLAY (SINGLE SIGN-ON SUPABASE) */
+    /* LOGIN OVERLAY */
     #login-screen {
       position: fixed; inset: 0;
       background: linear-gradient(135deg, #FFECF0 0%, #FFF 50%, #FFEFA3 100%);
@@ -59,9 +58,9 @@
     }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; color: var(--primary); }
     .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .sync-badge {
-      background: #D8EAD8; color: #1E561E; font-size: 0.75rem; font-weight: 700;
-      padding: 6px 12px; border-radius: 20px; border: 1px solid #2D5B2D;
+    .user-pill {
+      background: #F8FAFC; color: var(--sec-dark); font-size: 0.75rem; font-weight: 700;
+      padding: 6px 12px; border-radius: 20px; border: 1px solid #E2E8F0;
     }
     .btn-nav {
       background: #fff; color: var(--sec-dark); border: 1px solid #CBD5E1;
@@ -70,149 +69,45 @@
     }
     .btn-nav:hover { border-color: var(--primary); color: var(--primary); }
 
-    .container { max-width: 1200px; width: 100%; margin: 28px auto; padding: 0 20px 40px; flex: 1; }
-
-    /* FILTER BAR */
-    .filter-card {
-      background: #fff; padding: 16px 20px; border-radius: 12px; border: 1px solid var(--border-light);
-      display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    /* MAIN PORTAL */
+    .container { max-width: 1040px; width: 100%; margin: 36px auto; padding: 0 20px; flex: 1; }
+    .hero {
+      background: #fff; border: 1px solid var(--border-light); border-radius: 16px; padding: 28px 32px;
+      margin-bottom: 28px; box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
     }
-    .filter-group { display: flex; flex-direction: column; gap: 5px; }
-    .filter-group span { font-size: 0.68rem; font-weight: 800; color: #64748B; letter-spacing: 0.04em; }
-    .filter-group input {
-      padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 8px;
-      font-size: 0.85rem; font-weight: 700; color: var(--sec-dark); outline: none;
-    }
-    .filter-group input:focus { border-color: var(--primary); }
-    .btn-action {
-      background: var(--primary); color: #fff; border: none; padding: 9px 18px;
-      border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px;
-    }
-    .btn-action:hover { background: var(--primary-hover); }
-    .btn-secondary {
-      background: #F1F5F9; color: var(--sec-dark); border: 1px solid #CBD5E1;
-      padding: 9px 14px; border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
-    }
-    .day-badge {
-      background: var(--sec-bg-pink); color: var(--primary); font-weight: 800;
-      font-size: 0.8rem; padding: 9px 14px; border-radius: 8px; border: 1px solid #FFD0DC;
+    .hero h1 { font-size: 1.5rem; font-weight: 800; color: var(--sec-dark); margin-bottom: 6px; }
+    .hero p { font-size: 0.86rem; color: #64748B; }
+    .hero-badge {
+      background: var(--sec-bg-pink); color: var(--primary); border: 1px solid #FFD0DC;
+      padding: 8px 14px; border-radius: 10px; font-size: 0.78rem; font-weight: 800;
     }
 
-    /* SECTION BANNER */
-    .section-banner {
-      background: var(--primary); color: #fff; padding: 10px 18px; border-radius: 8px;
-      font-size: 0.82rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 14px;
-      display: flex; align-items: center; justify-content: space-between;
+    .portal-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px;
     }
-    .section-banner.avg-banner { background: var(--sec-dark); }
-
-    /* KPI GRID */
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 16px; margin-bottom: 24px;
-    }
-    .kpi-card {
-      background: #fff; border: 1px solid var(--border-light); border-radius: 12px; padding: 20px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.02); border-top: 4px solid var(--primary);
-    }
-    .kpi-card.avg-card { border-top-color: var(--primary-yellow); }
-    .kpi-card .label { font-size: 0.72rem; font-weight: 800; color: #64748B; text-transform: uppercase; margin-bottom: 8px; }
-    .kpi-card .value { font-size: 1.5rem; font-weight: 800; color: var(--sec-dark); margin-bottom: 4px; }
-    .kpi-card .sub-val { font-size: 0.76rem; font-weight: 600; color: #94A3B8; }
-
-    /* SECTION HEADERS & EXPORTS */
-    .section-header-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      margin: 26px 0 10px;
-    }
-    .sub-heading {
-      font-size: 0.92rem; font-weight: 800; color: var(--sec-dark);
-      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    }
-    .sub-note { font-size: 0.74rem; font-weight: 600; color: #64748B; }
-    .action-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn-export-csv, .btn-export-img {
-      background: #fff; border: 1px solid #CBD5E1; color: var(--sec-dark); padding: 6px 11px;
-      border-radius: 7px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 5px;
-    }
-    .btn-export-csv:hover { border-color: #1E561E; color: #1E561E; }
-    .btn-export-img:hover { border-color: var(--primary); color: var(--primary); }
-
-    /* TABLES */
-    .export-wrapper { background: #fff; border-radius: 12px; margin-bottom: 20px; }
-    .table-container {
-      background: #fff; border: 1px solid var(--border-light); border-radius: 12px;
-      overflow-x: auto; box-shadow: 0 2px 6px rgba(0,0,0,0.02);
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-    th {
-      background: #F8FAFC; color: var(--sec-dark); font-weight: 800; padding: 11px 12px;
-      text-align: center; border-bottom: 1.5px solid #E2E8F0; white-space: nowrap; font-size: 0.74rem;
-    }
-    td {
-      padding: 10px 12px; text-align: center; border-bottom: 1px solid #F1F5F9;
-      color: var(--sec-dark); white-space: nowrap; font-weight: 600;
-    }
-    th.align-left, td.align-left { text-align: left; }
-    tr:hover td { background: #FFF9FB; }
-    tr.grand-total td {
-      background: #FFF4F7 !important; font-weight: 800; color: var(--primary);
-      border-top: 2px solid var(--primary);
-    }
-    .rank-badge {
-      display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
-      background: var(--sec-bg-pink); color: var(--primary); font-weight: 800; font-size: 0.74rem;
-    }
-    .rank-top { background: var(--primary); color: #fff; }
-    .route-count-badge {
-      background: var(--sec-bg-pink); color: var(--primary); font-weight: 800;
-      padding: 3px 9px; border-radius: 12px; font-size: 0.72rem;
-    }
-    .route-tags-cell { white-space: normal !important; text-align: left !important; min-width: 280px; }
-    .route-pill {
-      display: inline-block; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px;
-      padding: 2px 7px; font-size: 0.7rem; font-weight: 700; margin: 2px;
-    }
-    .loading-text { text-align: center; padding: 24px; color: #94A3B8; font-weight: 600; }
-
-    /* REGIONAL SUB-MENU CARDS */
-    .regional-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 18px; margin-bottom: 24px;
-    }
-    .reg-card {
-      background: #fff; border: 1.5px solid var(--border-light); border-radius: 14px; padding: 22px;
+    .portal-card {
+      background: #fff; border: 1.5px solid var(--border-light); border-radius: 16px; padding: 26px;
       text-decoration: none; color: inherit; transition: all 0.2s ease;
       display: flex; flex-direction: column; justify-content: space-between;
       box-shadow: 0 4px 12px rgba(0,0,0,0.03);
     }
-    .reg-card:hover {
+    .portal-card:hover {
       border-color: var(--primary); transform: translateY(-3px);
       box-shadow: 0 12px 24px rgba(237, 6, 119, 0.12);
     }
-    .reg-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-    .icon-box {
-      width: 44px; height: 44px; border-radius: 12px; background: var(--sec-bg-pink);
-      color: var(--primary); display: grid; place-items: center; font-size: 1.2rem;
+    .card-icon {
+      width: 50px; height: 50px; border-radius: 14px; background: var(--sec-bg-pink);
+      color: var(--primary); display: grid; place-items: center; font-size: 1.35rem; margin-bottom: 16px;
     }
-    .share-pill {
-      font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 20px;
-      background: #FFF4F7; color: var(--primary); border: 1px solid #FFD0DC;
-    }
-    .reg-card h3 { font-size: 1.08rem; font-weight: 800; margin-bottom: 12px; color: var(--sec-dark); }
-    .contrib-box {
-      background: #F8FAFC; border-radius: 10px; padding: 12px; margin-bottom: 16px;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border: 1px solid #F1F5F9;
-    }
-    .contrib-item span { display: block; font-size: 0.66rem; font-weight: 700; color: #64748B; text-transform: uppercase; }
-    .contrib-item strong { font-size: 0.84rem; font-weight: 800; color: var(--sec-dark); }
-    .reg-footer {
-      font-size: 0.8rem; font-weight: 800; color: var(--primary);
+    .card-icon.sea { background: #EEF6FF; color: #0284C7; }
+    .portal-card h2 { font-size: 1.18rem; font-weight: 800; margin-bottom: 8px; }
+    .portal-card p { font-size: 0.83rem; color: #64748B; line-height: 1.55; margin-bottom: 20px; }
+    .card-cta {
+      font-size: 0.84rem; font-weight: 800; color: var(--primary);
       display: flex; align-items: center; justify-content: space-between;
     }
+    .card-cta.sea { color: #0284C7; }
   </style>
 </head>
 <body>
@@ -220,9 +115,9 @@
   <!-- LOGIN OVERLAY -->
   <div id="login-screen">
     <div class="login-box">
-      <div class="login-logo"><i class="fa-solid fa-plane-up"></i></div>
-      <h2>Airfreight All Region Summary</h2>
-      <p>Sign in sekali untuk mengakses All Region Summary dan seluruh dashboard regional.</p>
+      <div class="login-logo"><i class="fa-solid fa-tower-broadcast"></i></div>
+      <h2>Transport Control Tower</h2>
+      <p>Sign in untuk mengakses All Region Summary Airfreight dan Seafreight.</p>
       <form onsubmit="handleLogin(event)">
         <div class="login-field">
           <label>Email</label>
@@ -238,240 +133,49 @@
     </div>
   </div>
 
-  <!-- MAIN SUMMARY -->
+  <!-- MAIN PORTAL -->
   <div id="app-wrapper" style="display:none;">
     <header>
-      <div class="brand"><i class="fa-solid fa-plane-up"></i> AIRFREIGHT — ALL REGION SUMMARY</div>
+      <div class="brand"><i class="fa-solid fa-tower-broadcast"></i> TRANSPORT CONTROL TOWER</div>
       <div class="header-actions">
-        <span class="sync-badge" id="sync-badge"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</span>
-        <a href="index.html" class="btn-nav"><i class="fa-solid fa-house"></i> Portal Home</a>
+        <span class="user-pill" id="user-email-badge">-</span>
         <button onclick="handleLogout()" class="btn-nav"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
       </div>
     </header>
 
     <div class="container">
-      <!-- PERIOD FILTER -->
-      <div class="filter-card">
-        <div class="filter-group">
-          <span>START DATE</span>
-          <input type="date" id="start-date">
+      <div class="hero">
+        <div>
+          <h1>Operational Monitoring Portal</h1>
+          <p>Pilih modul monitoring untuk melihat ringkasan performa, weight, parcel, rute, dan estimasi biaya.</p>
         </div>
-        <div class="filter-group">
-          <span>END DATE</span>
-          <input type="date" id="end-date">
-        </div>
-        <button onclick="applyPeriodFilter()" class="btn-action"><i class="fa-solid fa-filter"></i> Apply Period</button>
-        <button onclick="resetToLatestMonth()" class="btn-secondary">Latest Month</button>
-        <div class="day-badge" id="day-count">- Days</div>
+        <div class="hero-badge"><i class="fa-solid fa-database"></i> Live Supabase Sync</div>
       </div>
 
-      <!-- 1. ALL REGION TOTAL SUMMARY -->
-      <div class="section-banner">
-        <span><i class="fa-solid fa-chart-pie"></i> ALL REGION SUMMARY — TOTAL (ALL REGIONALS)</span>
-        <span id="period-label-total">-</span>
-      </div>
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="label">Total SMU</div>
-          <div class="value" id="tot-smu">0</div>
-          <div class="sub-val">Gabungan seluruh regional</div>
-        </div>
-        <div class="kpi-card">
-          <div class="label">Total Gross Weight</div>
-          <div class="value" id="tot-weight">0 KG</div>
-          <div class="sub-val" id="sub-avg-gw-smu">Avg: 0 KG / SMU</div>
-        </div>
-        <div class="kpi-card">
-          <div class="label">Total Parcel</div>
-          <div class="value" id="tot-parcel">0</div>
-          <div class="sub-val" id="sub-cpp">CPP: Rp 0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="label">Est. Total Cost</div>
-          <div class="value" id="tot-cost">Rp 0</div>
-          <div class="sub-val" id="sub-cpkg">CPKG: Rp 0</div>
-        </div>
-      </div>
-
-      <!-- 2. DAILY AVERAGE SUMMARY -->
-      <div class="section-banner avg-banner">
-        <span><i class="fa-solid fa-calendar-day"></i> ALL REGION SUMMARY — DAILY AVERAGE (PER DAY IN SELECTED PERIOD)</span>
-        <span id="period-label-avg">Divided by 0 Days</span>
-      </div>
-      <div class="kpi-grid">
-        <div class="kpi-card avg-card">
-          <div class="label">Avg SMU / Day</div>
-          <div class="value" id="avg-smu">0</div>
-          <div class="sub-val">Rata-rata SMU per hari</div>
-        </div>
-        <div class="kpi-card avg-card">
-          <div class="label">Avg Weight / Day</div>
-          <div class="value" id="avg-weight">0 KG</div>
-          <div class="sub-val">Rata-rata KG per hari</div>
-        </div>
-        <div class="kpi-card avg-card">
-          <div class="label">Avg Parcel / Day</div>
-          <div class="value" id="avg-parcel">0</div>
-          <div class="sub-val">Rata-rata parcel per hari</div>
-        </div>
-        <div class="kpi-card avg-card">
-          <div class="label">Avg Est. Cost / Day</div>
-          <div class="value" id="avg-cost">Rp 0</div>
-          <div class="sub-val">Rata-rata biaya per hari</div>
-        </div>
-      </div>
-
-      <!-- 3. REGIONAL SUB-MENU & CONTRIBUTION -->
-      <div class="section-header-bar">
-        <div class="sub-heading"><i class="fa-solid fa-map-location-dot" style="color:var(--primary);"></i> Regional Dashboards &amp; Contribution</div>
-      </div>
-      <div class="regional-grid">
-        <a href="airfreight-jabodetabek.html" class="reg-card">
+      <div class="portal-grid">
+        <a href="airfreight.html" class="portal-card">
           <div>
-            <div class="reg-top">
-              <div class="icon-box"><i class="fa-solid fa-plane-up"></i></div>
-              <span class="share-pill" id="share-jabodetabek">0% Share</span>
-            </div>
-            <h3>Airfreight Jabodetabek</h3>
-            <div class="contrib-box">
-              <div class="contrib-item"><span>Total SMU</span><strong id="jabo-smu">0</strong></div>
-              <div class="contrib-item"><span>Weight</span><strong id="jabo-gw">0 KG</strong></div>
-              <div class="contrib-item"><span>Parcel</span><strong id="jabo-parcel">0</strong></div>
-              <div class="contrib-item"><span>Est. Cost</span><strong id="jabo-cost">Rp 0</strong></div>
-            </div>
+            <div class="card-icon"><i class="fa-solid fa-plane-up"></i></div>
+            <h2>Airfreight — All Region Summary</h2>
+            <p>Ringkasan nasional lintas region, Top 10 Routes by Weight, Breakdown By Vendor, Vendor Covered Route, serta akses ke masing-masing dashboard regional.</p>
           </div>
-          <div class="reg-footer"><span>Open Jabodetabek Dashboard</span> <i class="fa-solid fa-arrow-right"></i></div>
+          <div class="card-cta">
+            <span>Open All Region Summary</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </div>
         </a>
 
-        <a href="airfreight-jatimbalinusra.html" class="reg-card">
+        <a href="seafreight.html" class="portal-card">
           <div>
-            <div class="reg-top">
-              <div class="icon-box"><i class="fa-solid fa-plane-up"></i></div>
-              <span class="share-pill" id="share-jatimbalinusra">0% Share</span>
-            </div>
-            <h3>Airfreight Jatimbalinusra</h3>
-            <div class="contrib-box">
-              <div class="contrib-item"><span>Total SMU</span><strong id="jbn-smu">0</strong></div>
-              <div class="contrib-item"><span>Weight</span><strong id="jbn-gw">0 KG</strong></div>
-              <div class="contrib-item"><span>Parcel</span><strong id="jbn-parcel">0</strong></div>
-              <div class="contrib-item"><span>Est. Cost</span><strong id="jbn-cost">Rp 0</strong></div>
-            </div>
+            <div class="card-icon sea"><i class="fa-solid fa-ship"></i></div>
+            <h2>Seafreight Dashboard</h2>
+            <p>Monitoring pengiriman laut, volume kargo, rute pelayaran, vendor, dan estimasi biaya operasional.</p>
           </div>
-          <div class="reg-footer"><span>Open Jatimbalinusra Dashboard</span> <i class="fa-solid fa-arrow-right"></i></div>
-        </a>
-
-        <a href="airfreight-kalbar.html" class="reg-card">
-          <div>
-            <div class="reg-top">
-              <div class="icon-box"><i class="fa-solid fa-plane-up"></i></div>
-              <span class="share-pill" id="share-kalbar">0% Share</span>
-            </div>
-            <h3>Airfreight Kalbar</h3>
-            <div class="contrib-box">
-              <div class="contrib-item"><span>Total SMU</span><strong id="kalbar-smu">0</strong></div>
-              <div class="contrib-item"><span>Weight</span><strong id="kalbar-gw">0 KG</strong></div>
-              <div class="contrib-item"><span>Parcel</span><strong id="kalbar-parcel">0</strong></div>
-              <div class="contrib-item"><span>Est. Cost</span><strong id="kalbar-cost">Rp 0</strong></div>
-            </div>
+          <div class="card-cta sea">
+            <span>Open Seafreight Dashboard</span>
+            <i class="fa-solid fa-arrow-right"></i>
           </div>
-          <div class="reg-footer"><span>Open Kalbar Dashboard</span> <i class="fa-solid fa-arrow-right"></i></div>
         </a>
-
-        <a href="airfreight-sumatera.html" class="reg-card">
-          <div>
-            <div class="reg-top">
-              <div class="icon-box"><i class="fa-solid fa-plane-up"></i></div>
-              <span class="share-pill" id="share-sumatera">0% Share</span>
-            </div>
-            <h3>Airfreight Sumatera</h3>
-            <div class="contrib-box">
-              <div class="contrib-item"><span>Total SMU</span><strong id="sumatera-smu">0</strong></div>
-              <div class="contrib-item"><span>Weight</span><strong id="sumatera-gw">0 KG</strong></div>
-              <div class="contrib-item"><span>Parcel</span><strong id="sumatera-parcel">0</strong></div>
-              <div class="contrib-item"><span>Est. Cost</span><strong id="sumatera-cost">Rp 0</strong></div>
-            </div>
-          </div>
-          <div class="reg-footer"><span>Open Sumatera Dashboard</span> <i class="fa-solid fa-arrow-right"></i></div>
-        </a>
-      </div>
-
-      <!-- 4. TOP 10 ROUTES BY WEIGHT -->
-      <div class="section-header-bar">
-        <h3 class="sub-heading"><i class="fa-solid fa-route"></i> Top 10 Routes by Weight <span class="sub-note">(All Regions — Sorted by Highest Gross Weight)</span></h3>
-        <div class="action-btns">
-          <button onclick="downloadTableCsv('top10-route-table', 'AF_All_Region_Top10_Routes_Weight.csv')" class="btn-export-csv"><i class="fa-solid fa-file-csv"></i> Download CSV</button>
-          <button onclick="exportElementToPng('wrap-top10-route', 'AF_All_Region_Top10_Routes_Weight.png')" class="btn-export-img"><i class="fa-solid fa-image"></i> Download PNG</button>
-        </div>
-      </div>
-      <div id="wrap-top10-route" class="export-wrapper">
-        <div class="table-container">
-          <table id="top10-route-table">
-            <thead>
-              <tr>
-                <th>Rank</th>
-                <th class="align-left">Route (Origin - Destination)</th>
-                <th>Total Weight (KG)</th>
-                <th>Total SMU</th>
-                <th>Total Parcel</th>
-                <th>Est. Total Cost</th>
-                <th>Est. KG Based (KG / SMU)</th>
-                <th>Est. Cost / KG</th>
-              </tr>
-            </thead>
-            <tbody id="top10-route-body"><tr><td colspan="8" class="loading-text">Loading data...</td></tr></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 5. BREAKDOWN BY VENDOR -->
-      <div class="section-header-bar">
-        <h3 class="sub-heading"><i class="fa-solid fa-truck-ramp-box"></i> Breakdown By Vendor <span class="sub-note">(All Regions — Sorted by Highest Est. Total Cost)</span></h3>
-        <div class="action-btns">
-          <button onclick="downloadTableCsv('all-vendor-table', 'AF_All_Region_Breakdown_Vendor.csv')" class="btn-export-csv"><i class="fa-solid fa-file-csv"></i> Download CSV</button>
-          <button onclick="exportElementToPng('wrap-all-vendor', 'AF_All_Region_Breakdown_Vendor.png')" class="btn-export-img"><i class="fa-solid fa-image"></i> Download PNG</button>
-        </div>
-      </div>
-      <div id="wrap-all-vendor" class="export-wrapper">
-        <div class="table-container">
-          <table id="all-vendor-table">
-            <thead>
-              <tr>
-                <th class="align-left">Vendor Name</th>
-                <th>Total SMU</th>
-                <th>Total Weight (KG)</th>
-                <th>Total Parcel</th>
-                <th>Est. Total Cost</th>
-                <th>CPKG</th>
-                <th>CPP</th>
-              </tr>
-            </thead>
-            <tbody id="all-vendor-body"><tr><td colspan="7" class="loading-text">Loading data...</td></tr></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 6. VENDOR COVERED ROUTE -->
-      <div class="section-header-bar">
-        <h3 class="sub-heading"><i class="fa-solid fa-map-signs"></i> Vendor Covered Route <span class="sub-note">(All Regions — Route Quantity &amp; Destination Coverage)</span></h3>
-        <div class="action-btns">
-          <button onclick="downloadTableCsv('all-vendor-routes-table', 'AF_All_Region_Vendor_Covered_Routes.csv')" class="btn-export-csv"><i class="fa-solid fa-file-csv"></i> Download CSV</button>
-          <button onclick="exportElementToPng('wrap-all-vendor-routes', 'AF_All_Region_Vendor_Covered_Routes.png')" class="btn-export-img"><i class="fa-solid fa-image"></i> Download PNG</button>
-        </div>
-      </div>
-      <div id="wrap-all-vendor-routes" class="export-wrapper">
-        <div class="table-container">
-          <table id="all-vendor-routes-table">
-            <thead>
-              <tr>
-                <th class="align-left">Vendor Name</th>
-                <th>Total Covered Routes</th>
-                <th>Total SMU</th>
-                <th class="align-left">Covered Route List (Origin - Destination)</th>
-              </tr>
-            </thead>
-            <tbody id="all-vendor-routes-body"><tr><td colspan="4" class="loading-text">Loading data...</td></tr></tbody>
-          </table>
-        </div>
       </div>
     </div>
   </div>
@@ -481,22 +185,18 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_HFq9qTmT2ccAehYXVeUNWw_tPeFBmO1';
     const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const REGION_TABLES = [
-      { key: 'jabodetabek', table: 'airfreight_jabodetabek', prefix: 'jabo' },
-      { key: 'jatimbalinusra', table: 'airfreight_jatimbalinusra', prefix: 'jbn' },
-      { key: 'kalbar', table: 'airfreight_kalbar', prefix: 'kalbar' },
-      { key: 'sumatera', table: 'airfreight_sumatera', prefix: 'sumatera' }
-    ];
-
-    let defaultStartIso = null;
-    let defaultEndIso = null;
-
     window.onload = async function() {
       const { data: { session } } = await sbClient.auth.getSession();
-      if (session) {
-        initHub();
+      if (session && session.user) {
+        showPortal(session.user.email);
       }
     };
+
+    function showPortal(email) {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app-wrapper').style.display = 'block';
+      document.getElementById('user-email-badge').innerHTML = "<i class='fa-solid fa-user-check'></i> " + (email || 'Signed In');
+    }
 
     async function handleLogin(e) {
       e.preventDefault();
@@ -508,349 +208,20 @@
       btn.innerText = 'Signing in...';
       errEl.innerText = '';
 
-      const { error } = await sbClient.auth.signInWithPassword({ email, password });
+      const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
       btn.disabled = false;
       btn.innerText = 'Sign In';
 
       if (error) {
         errEl.innerText = 'Login gagal: ' + error.message;
       } else {
-        initHub();
+        showPortal(data.user ? data.user.email : email);
       }
     }
 
     async function handleLogout() {
       await sbClient.auth.signOut();
-      window.location.href = 'index.html';
-    }
-
-    function fmtRp(val) {
-      return 'Rp ' + Math.round(val || 0).toLocaleString('id-ID');
-    }
-
-    function fmtCompactRp(val) {
-      const n = Math.round(val || 0);
-      if (n >= 1000000000) return 'Rp ' + (n / 1000000000).toFixed(2) + ' M';
-      if (n >= 1000000) return 'Rp ' + (n / 1000000).toFixed(1) + ' Jt';
-      return 'Rp ' + n.toLocaleString('id-ID');
-    }
-
-    function countDaysInclusive(sIso, eIso) {
-      const s = new Date(sIso + 'T00:00:00');
-      const e = new Date(eIso + 'T00:00:00');
-      const diff = Math.floor((e.getTime() - s.getTime()) / 86400000) + 1;
-      return diff > 0 ? diff : 1;
-    }
-
-    async function initHub() {
-      document.getElementById('login-screen').style.display = 'none';
-      document.getElementById('app-wrapper').style.display = 'block';
-      const badge = document.getElementById('sync-badge');
-      badge.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Detecting latest period...";
-
-      const latestQueries = REGION_TABLES.map(rt =>
-        sbClient.from(rt.table)
-          .select('pre_alert_date')
-          .not('pre_alert_date', 'is', null)
-          .order('pre_alert_date', { ascending: false })
-          .limit(1)
-      );
-
-      const results = await Promise.all(latestQueries);
-      let maxIso = null;
-      results.forEach(res => {
-        if (res.data && res.data.length > 0 && res.data[0].pre_alert_date) {
-          const d = res.data[0].pre_alert_date;
-          if (!maxIso || d > maxIso) maxIso = d;
-        }
-      });
-
-      const ref = maxIso ? new Date(maxIso + 'T00:00:00') : new Date();
-      const y = ref.getFullYear();
-      const m = ref.getMonth();
-      const lastDay = new Date(y, m + 1, 0).getDate();
-
-      defaultStartIso = y + '-' + String(m + 1).padStart(2, '0') + '-01';
-      defaultEndIso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(lastDay).padStart(2, '0');
-
-      document.getElementById('start-date').value = defaultStartIso;
-      document.getElementById('end-date').value = defaultEndIso;
-
-      await loadHubData(defaultStartIso, defaultEndIso);
-    }
-
-    async function applyPeriodFilter() {
-      const sIso = document.getElementById('start-date').value;
-      const eIso = document.getElementById('end-date').value;
-      if (!sIso || !eIso) {
-        alert('Pilih Start Date dan End Date terlebih dahulu.');
-        return;
-      }
-      await loadHubData(sIso, eIso);
-    }
-
-    async function resetToLatestMonth() {
-      if (!defaultStartIso || !defaultEndIso) return;
-      document.getElementById('start-date').value = defaultStartIso;
-      document.getElementById('end-date').value = defaultEndIso;
-      await loadHubData(defaultStartIso, defaultEndIso);
-    }
-
-    async function fetchTableRange(tableName, sIso, eIso) {
-      let rows = [];
-      let from = 0;
-      const step = 1000;
-      while (true) {
-        const { data, error } = await sbClient
-          .from(tableName)
-          .select('smu_no, vendor, origin, destination, gross_weight, parcel_qty, est_total_cost')
-          .gte('pre_alert_date', sIso)
-          .lte('pre_alert_date', eIso)
-          .range(from, from + step - 1);
-
-        if (error) {
-          console.warn('Skip table ' + tableName + ':', error.message);
-          break;
-        }
-        if (!data || data.length === 0) break;
-        rows = rows.concat(data);
-        if (data.length < step) break;
-        from += step;
-      }
-      return rows;
-    }
-
-    async function loadHubData(sIso, eIso) {
-      const badge = document.getElementById('sync-badge');
-      badge.style.background = '#FFF4F7';
-      badge.style.color = 'var(--primary)';
-      badge.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Syncing 4 Regionals...";
-
-      const totalDays = countDaysInclusive(sIso, eIso);
-      document.getElementById('day-count').innerText = totalDays + ' Days';
-      document.getElementById('period-label-total').innerText = sIso + ' s/d ' + eIso;
-      document.getElementById('period-label-avg').innerText = 'Divided by ' + totalDays + ' Days';
-
-      const allData = await Promise.all(
-        REGION_TABLES.map(rt => fetchTableRange(rt.table, sIso, eIso))
-      );
-
-      let natSmu = 0, natGw = 0, natParcel = 0, natCost = 0;
-      const statsByRegion = {};
-      const vendorMap = {};
-      const routeMap = {};
-
-      REGION_TABLES.forEach((rt, idx) => {
-        const rows = allData[idx] || [];
-        let smu = 0, gw = 0, parcel = 0, cost = 0;
-
-        for (let i = 0; i < rows.length; i++) {
-          const r = rows[i];
-          const smuCnt = (r.smu_no && String(r.smu_no).trim() !== '') ? 1 : 0;
-          const rGw = parseFloat(r.gross_weight) || 0;
-          const rParcel = parseFloat(r.parcel_qty) || 0;
-          const rCost = parseFloat(r.est_total_cost) || 0;
-
-          smu += smuCnt;
-          gw += rGw;
-          parcel += rParcel;
-          cost += rCost;
-
-          const vName = (r.vendor && String(r.vendor).trim() !== '')
-            ? String(r.vendor).trim()
-            : 'Unassigned Vendor';
-          const orig = (r.origin && String(r.origin).trim() !== '') ? String(r.origin).trim().toUpperCase() : 'UNKNOWN';
-          const dest = (r.destination && String(r.destination).trim() !== '') ? String(r.destination).trim().toUpperCase() : 'UNKNOWN';
-          const routeName = orig + ' - ' + dest;
-
-          if (!vendorMap[vName]) {
-            vendorMap[vName] = { smu: 0, gw: 0, parcel: 0, cost: 0, routes: {} };
-          }
-          vendorMap[vName].smu += smuCnt;
-          vendorMap[vName].gw += rGw;
-          vendorMap[vName].parcel += rParcel;
-          vendorMap[vName].cost += rCost;
-
-          if (orig !== 'UNKNOWN' && dest !== 'UNKNOWN') {
-            vendorMap[vName].routes[routeName] = (vendorMap[vName].routes[routeName] || 0) + smuCnt;
-
-            if (!routeMap[routeName]) {
-              routeMap[routeName] = { smu: 0, gw: 0, parcel: 0, cost: 0 };
-            }
-            routeMap[routeName].smu += smuCnt;
-            routeMap[routeName].gw += rGw;
-            routeMap[routeName].parcel += rParcel;
-            routeMap[routeName].cost += rCost;
-          }
-        }
-
-        statsByRegion[rt.key] = { smu, gw, parcel, cost };
-        natSmu += smu;
-        natGw += gw;
-        natParcel += parcel;
-        natCost += cost;
-      });
-
-      // 1. TOTAL
-      document.getElementById('tot-smu').innerText = natSmu.toLocaleString('id-ID');
-      document.getElementById('tot-weight').innerText = Math.round(natGw).toLocaleString('id-ID') + ' KG';
-      document.getElementById('sub-avg-gw-smu').innerText = 'Avg: ' + (natSmu > 0 ? (natGw / natSmu).toFixed(1) : '0') + ' KG / SMU';
-      document.getElementById('tot-parcel').innerText = natParcel.toLocaleString('id-ID');
-      document.getElementById('sub-cpp').innerText = 'CPP: ' + fmtRp(natParcel > 0 ? natCost / natParcel : 0);
-      document.getElementById('tot-cost').innerText = fmtRp(natCost);
-      document.getElementById('sub-cpkg').innerText = 'CPKG: ' + fmtRp(natGw > 0 ? natCost / natGw : 0);
-
-      // 2. DAILY AVERAGE
-      document.getElementById('avg-smu').innerText = (natSmu / totalDays).toLocaleString('id-ID', { maximumFractionDigits: 1 });
-      document.getElementById('avg-weight').innerText = Math.round(natGw / totalDays).toLocaleString('id-ID') + ' KG';
-      document.getElementById('avg-parcel').innerText = Math.round(natParcel / totalDays).toLocaleString('id-ID');
-      document.getElementById('avg-cost').innerText = fmtRp(natCost / totalDays);
-
-      // 3. REGIONAL CARDS
-      REGION_TABLES.forEach(rt => {
-        const st = statsByRegion[rt.key];
-        const sharePct = natSmu > 0 ? ((st.smu / natSmu) * 100).toFixed(1) : '0.0';
-        document.getElementById('share-' + rt.key).innerText = sharePct + '% SMU Share';
-        document.getElementById(rt.prefix + '-smu').innerText = st.smu.toLocaleString('id-ID');
-        document.getElementById(rt.prefix + '-gw').innerText = Math.round(st.gw).toLocaleString('id-ID') + ' KG';
-        document.getElementById(rt.prefix + '-parcel').innerText = st.parcel.toLocaleString('id-ID');
-        document.getElementById(rt.prefix + '-cost').innerText = fmtCompactRp(st.cost);
-      });
-
-      // 4. TOP 10 ROUTES BY WEIGHT
-      const topRoutes = Object.keys(routeMap)
-        .sort((a, b) => routeMap[b].gw - routeMap[a].gw)
-        .slice(0, 10);
-
-      let top10Html = '';
-      for (let rIdx = 0; rIdx < topRoutes.length; rIdx++) {
-        const rKey = topRoutes[rIdx];
-        const rd = routeMap[rKey];
-        const kgPerSmu = rd.smu > 0 ? (rd.gw / rd.smu).toFixed(1) : '0.0';
-        const costPerKg = rd.gw > 0 ? rd.cost / rd.gw : 0;
-        const rankClass = rIdx < 3 ? 'rank-badge rank-top' : 'rank-badge';
-
-        top10Html += "<tr>" +
-          "<td><span class='" + rankClass + "'>" + (rIdx + 1) + "</span></td>" +
-          "<td class='align-left'><b>" + rKey + "</b></td>" +
-          "<td style='color:var(--primary); font-weight:800;'>" + Math.round(rd.gw).toLocaleString('id-ID') + " KG</td>" +
-          "<td>" + rd.smu.toLocaleString('id-ID') + "</td>" +
-          "<td>" + rd.parcel.toLocaleString('id-ID') + "</td>" +
-          "<td style='font-weight:800;'>" + fmtRp(rd.cost) + "</td>" +
-          "<td>" + kgPerSmu + " KG / SMU</td>" +
-          "<td>" + fmtRp(costPerKg) + " / KG</td>" +
-          "</tr>";
-      }
-      document.getElementById('top10-route-body').innerHTML =
-        top10Html || "<tr><td colspan='8' class='loading-text'>No route data found in selected period.</td></tr>";
-
-      // 5. BREAKDOWN BY VENDOR
-      const vendorKeys = Object.keys(vendorMap).sort((a, b) => vendorMap[b].cost - vendorMap[a].cost);
-      let vHtml = '';
-      for (let k = 0; k < vendorKeys.length; k++) {
-        const vName = vendorKeys[k];
-        const vd = vendorMap[vName];
-        vHtml += "<tr>" +
-          "<td class='align-left'><b>" + vName + "</b></td>" +
-          "<td>" + vd.smu.toLocaleString('id-ID') + "</td>" +
-          "<td>" + Math.round(vd.gw).toLocaleString('id-ID') + " KG</td>" +
-          "<td>" + vd.parcel.toLocaleString('id-ID') + "</td>" +
-          "<td style='color:var(--primary); font-weight:800;'>" + fmtRp(vd.cost) + "</td>" +
-          "<td>" + fmtRp(vd.gw > 0 ? vd.cost / vd.gw : 0) + "</td>" +
-          "<td>" + fmtRp(vd.parcel > 0 ? vd.cost / vd.parcel : 0) + "</td>" +
-          "</tr>";
-      }
-      if (vendorKeys.length > 0) {
-        vHtml += "<tr class='grand-total'>" +
-          "<td class='align-left'>GRAND TOTAL</td>" +
-          "<td>" + natSmu.toLocaleString('id-ID') + "</td>" +
-          "<td>" + Math.round(natGw).toLocaleString('id-ID') + " KG</td>" +
-          "<td>" + natParcel.toLocaleString('id-ID') + "</td>" +
-          "<td>" + fmtRp(natCost) + "</td>" +
-          "<td>" + fmtRp(natGw > 0 ? natCost / natGw : 0) + "</td>" +
-          "<td>" + fmtRp(natParcel > 0 ? natCost / natParcel : 0) + "</td>" +
-          "</tr>";
-      }
-      document.getElementById('all-vendor-body').innerHTML =
-        vHtml || "<tr><td colspan='7' class='loading-text'>No data found in selected period.</td></tr>";
-
-      // 6. VENDOR COVERED ROUTE
-      const vendorRouteKeys = Object.keys(vendorMap).sort((a, b) => {
-        const diff = Object.keys(vendorMap[b].routes).length - Object.keys(vendorMap[a].routes).length;
-        return diff !== 0 ? diff : (vendorMap[b].smu - vendorMap[a].smu);
-      });
-      let vrHtml = '';
-      for (let vrk = 0; vrk < vendorRouteKeys.length; vrk++) {
-        const vrName = vendorRouteKeys[vrk];
-        const vrd = vendorMap[vrName];
-        const coveredList = Object.keys(vrd.routes).sort();
-        const pillsHtml = coveredList.map(rt =>
-          "<span class='route-pill'>" + rt + " (" + vrd.routes[rt] + ")</span>"
-        ).join(' ');
-        vrHtml += "<tr>" +
-          "<td class='align-left'><b>" + vrName + "</b></td>" +
-          "<td><span class='route-count-badge'>" + coveredList.length + " Routes</span></td>" +
-          "<td>" + vrd.smu.toLocaleString('id-ID') + " SMU</td>" +
-          "<td class='route-tags-cell'>" + (pillsHtml || '-') + "</td>" +
-          "</tr>";
-      }
-      document.getElementById('all-vendor-routes-body').innerHTML =
-        vrHtml || "<tr><td colspan='4' class='loading-text'>No route coverage data found.</td></tr>";
-
-      badge.style.background = '#D8EAD8';
-      badge.style.color = '#1E561E';
-      badge.innerHTML = "<i class='fa-solid fa-circle-check'></i> " + natSmu.toLocaleString('id-ID') + " Total SMU Loaded";
-    }
-
-    function downloadTableCsv(tableId, filename) {
-      const table = document.getElementById(tableId);
-      if (!table) return;
-      const q = String.fromCharCode(34);
-      const csv = [];
-      const rows = table.querySelectorAll('tr');
-      for (let i = 0; i < rows.length; i++) {
-        const row = [], cols = rows[i].querySelectorAll('td, th');
-        for (let j = 0; j < cols.length; j++) {
-          const text = cols[j].innerText.replace(/\s+/g, ' ').trim();
-          row.push(q + text.replace(/"/g, q + q) + q);
-        }
-        if (row.length > 0) csv.push(row.join(','));
-      }
-      const blob = new Blob([csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-
-    function exportElementToPng(elemId, fileName) {
-      const exportArea = document.getElementById(elemId);
-      if (!exportArea) return;
-      const tableContainers = exportArea.querySelectorAll('.table-container');
-      const originalAreaStyle = exportArea.style.cssText;
-      const originalBoxStyles = [];
-      let maxW = 1100;
-      for (let i = 0; i < tableContainers.length; i++) {
-        originalBoxStyles.push(tableContainers[i].style.cssText);
-        if (tableContainers[i].scrollWidth > maxW) maxW = tableContainers[i].scrollWidth;
-        tableContainers[i].style.overflow = 'visible';
-        tableContainers[i].style.maxHeight = 'none';
-      }
-      exportArea.style.width = (maxW + 40) + 'px';
-
-      html2canvas(exportArea, { scale: 2, windowWidth: maxW + 100, useCORS: true }).then(function(canvas) {
-        exportArea.style.cssText = originalAreaStyle;
-        for (let j = 0; j < tableContainers.length; j++) {
-          tableContainers[j].style.cssText = originalBoxStyles[j];
-        }
-        const link = document.createElement('a');
-        link.download = fileName;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-      });
+      window.location.reload();
     }
   </script>
 </body>
