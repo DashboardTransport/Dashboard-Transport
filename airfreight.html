@@ -162,6 +162,11 @@
       background: #FFF4F7 !important; font-weight: 800; color: var(--primary);
       border-top: 2px solid var(--primary);
     }
+    .rank-badge {
+      display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+      background: var(--sec-bg-pink); color: var(--primary); font-weight: 800; font-size: 0.74rem;
+    }
+    .rank-top { background: var(--primary); color: #fff; }
     .route-count-badge {
       background: var(--sec-bg-pink); color: var(--primary); font-weight: 800;
       padding: 3px 9px; border-radius: 12px; font-size: 0.72rem;
@@ -390,7 +395,35 @@
         </a>
       </div>
 
-      <!-- 4. BREAKDOWN BY VENDOR -->
+      <!-- 4. TOP 10 ROUTES BY WEIGHT -->
+      <div class="section-header-bar">
+        <h3 class="sub-heading"><i class="fa-solid fa-route"></i> Top 10 Routes by Weight <span class="sub-note">(All Regions — Sorted by Highest Gross Weight)</span></h3>
+        <div class="action-btns">
+          <button onclick="downloadTableCsv('top10-route-table', 'AF_All_Region_Top10_Routes_Weight.csv')" class="btn-export-csv"><i class="fa-solid fa-file-csv"></i> Download CSV</button>
+          <button onclick="exportElementToPng('wrap-top10-route', 'AF_All_Region_Top10_Routes_Weight.png')" class="btn-export-img"><i class="fa-solid fa-image"></i> Download PNG</button>
+        </div>
+      </div>
+      <div id="wrap-top10-route" class="export-wrapper">
+        <div class="table-container">
+          <table id="top10-route-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th class="align-left">Route (Origin - Destination)</th>
+                <th>Total Weight (KG)</th>
+                <th>Total SMU</th>
+                <th>Total Parcel</th>
+                <th>Est. Total Cost</th>
+                <th>Est. KG Based (KG / SMU)</th>
+                <th>Est. Cost / KG</th>
+              </tr>
+            </thead>
+            <tbody id="top10-route-body"><tr><td colspan="8" class="loading-text">Loading data...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5. BREAKDOWN BY VENDOR -->
       <div class="section-header-bar">
         <h3 class="sub-heading"><i class="fa-solid fa-truck-ramp-box"></i> Breakdown By Vendor <span class="sub-note">(All Regions — Sorted by Highest Est. Total Cost)</span></h3>
         <div class="action-btns">
@@ -417,7 +450,7 @@
         </div>
       </div>
 
-      <!-- 5. VENDOR COVERED ROUTE -->
+      <!-- 6. VENDOR COVERED ROUTE -->
       <div class="section-header-bar">
         <h3 class="sub-heading"><i class="fa-solid fa-map-signs"></i> Vendor Covered Route <span class="sub-note">(All Regions — Route Quantity &amp; Destination Coverage)</span></h3>
         <div class="action-btns">
@@ -605,6 +638,7 @@
       let natSmu = 0, natGw = 0, natParcel = 0, natCost = 0;
       const statsByRegion = {};
       const vendorMap = {};
+      const routeMap = {};
 
       REGION_TABLES.forEach((rt, idx) => {
         const rows = allData[idx] || [];
@@ -639,6 +673,14 @@
 
           if (orig !== 'UNKNOWN' && dest !== 'UNKNOWN') {
             vendorMap[vName].routes[routeName] = (vendorMap[vName].routes[routeName] || 0) + smuCnt;
+
+            if (!routeMap[routeName]) {
+              routeMap[routeName] = { smu: 0, gw: 0, parcel: 0, cost: 0 };
+            }
+            routeMap[routeName].smu += smuCnt;
+            routeMap[routeName].gw += rGw;
+            routeMap[routeName].parcel += rParcel;
+            routeMap[routeName].cost += rCost;
           }
         }
 
@@ -675,7 +717,34 @@
         document.getElementById(rt.prefix + '-cost').innerText = fmtCompactRp(st.cost);
       });
 
-      // 4. BREAKDOWN BY VENDOR
+      // 4. TOP 10 ROUTES BY WEIGHT
+      const topRoutes = Object.keys(routeMap)
+        .sort((a, b) => routeMap[b].gw - routeMap[a].gw)
+        .slice(0, 10);
+
+      let top10Html = '';
+      for (let rIdx = 0; rIdx < topRoutes.length; rIdx++) {
+        const rKey = topRoutes[rIdx];
+        const rd = routeMap[rKey];
+        const kgPerSmu = rd.smu > 0 ? (rd.gw / rd.smu).toFixed(1) : '0.0';
+        const costPerKg = rd.gw > 0 ? rd.cost / rd.gw : 0;
+        const rankClass = rIdx < 3 ? 'rank-badge rank-top' : 'rank-badge';
+
+        top10Html += "<tr>" +
+          "<td><span class='" + rankClass + "'>" + (rIdx + 1) + "</span></td>" +
+          "<td class='align-left'><b>" + rKey + "</b></td>" +
+          "<td style='color:var(--primary); font-weight:800;'>" + Math.round(rd.gw).toLocaleString('id-ID') + " KG</td>" +
+          "<td>" + rd.smu.toLocaleString('id-ID') + "</td>" +
+          "<td>" + rd.parcel.toLocaleString('id-ID') + "</td>" +
+          "<td style='font-weight:800;'>" + fmtRp(rd.cost) + "</td>" +
+          "<td>" + kgPerSmu + " KG / SMU</td>" +
+          "<td>" + fmtRp(costPerKg) + " / KG</td>" +
+          "</tr>";
+      }
+      document.getElementById('top10-route-body').innerHTML =
+        top10Html || "<tr><td colspan='8' class='loading-text'>No route data found in selected period.</td></tr>";
+
+      // 5. BREAKDOWN BY VENDOR
       const vendorKeys = Object.keys(vendorMap).sort((a, b) => vendorMap[b].cost - vendorMap[a].cost);
       let vHtml = '';
       for (let k = 0; k < vendorKeys.length; k++) {
@@ -705,7 +774,7 @@
       document.getElementById('all-vendor-body').innerHTML =
         vHtml || "<tr><td colspan='7' class='loading-text'>No data found in selected period.</td></tr>";
 
-      // 5. VENDOR COVERED ROUTE
+      // 6. VENDOR COVERED ROUTE
       const vendorRouteKeys = Object.keys(vendorMap).sort((a, b) => {
         const diff = Object.keys(vendorMap[b].routes).length - Object.keys(vendorMap[a].routes).length;
         return diff !== 0 ? diff : (vendorMap[b].smu - vendorMap[a].smu);
