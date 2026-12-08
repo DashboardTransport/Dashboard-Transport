@@ -105,6 +105,16 @@
     .btn-toggle.active { background: var(--primary); color: #fff; }
     .btn-sub-toggle { padding: 6px 12px; font-weight: 700; border: 1px solid #ccc; background: #fff; color: var(--sec-dark); border-radius: 6px; cursor: pointer; font-size: 0.78rem; }
     .btn-sub-toggle.active { background: var(--sec-dark); color: #fff; border-color: var(--sec-dark); }
+
+    /* BATCH QUICK PILLS */
+    .batch-pill-group { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .btn-batch-pill {
+      padding: 5px 11px; font-weight: 800; font-size: 0.74rem; border-radius: 20px;
+      border: 1.5px solid #CBD5E1; background: #fff; color: var(--sec-dark); cursor: pointer; transition: 0.15s;
+    }
+    .btn-batch-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-batch-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
     .section-banner { background: #FFC0CB; border: 2px solid #000; text-align: center; font-weight: 800; padding: 8px; font-size: 1.05rem; margin-bottom: 15px; border-radius: 6px; }
     .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 24px; }
     .kpi-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 24px; }
@@ -134,10 +144,6 @@
     }
     tr:nth-child(even) { background-color: #FAFAFA; }
     tr.grand-total { background: #FFF4F7; font-weight: 800; color: var(--primary); border-top: 2px solid var(--primary); }
-    tr.vendor-parent-row { background: #FFF5F8 !important; border-top: 2px solid #FFD0DC; font-weight: 800; }
-    tr.vendor-child-row { background: #FFFFFF !important; font-size: 0.83rem; color: #555; }
-    tr.vendor-child-row td { padding: 9px 16px; border-bottom: 1px dashed #EAEAEA; }
-    .route-indent { padding-left: 26px !important; color: #444; font-weight: 600; }
     .badge-error { background: #FFE0E6; color: var(--primary); padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; display: inline-block; margin: 2px; }
     .badge-hit { background: #D8EAD8; color: #1E561E; padding: 4px 10px; border-radius: 4px; font-size: 0.78rem; font-weight: 800; }
     .badge-nothit { background: #FFE0E6; color: #ED0677; padding: 4px 10px; border-radius: 4px; font-size: 0.78rem; font-weight: 800; }
@@ -501,6 +507,14 @@
           <div class="filter-card-inline" style="margin-bottom:0;">
             <div class="filter-group"><span>START DATE</span><input type="date" id="sla-start-date"></div>
             <div class="filter-group"><span>END DATE</span><input type="date" id="sla-end-date"></div>
+            <div class="filter-group"><span>BATCH</span>
+              <select id="sla-batch-filter" onchange="syncBatchFilter(this.value); renderAllSlaTables(false);">
+                <option value="ALL">All Batch</option>
+                <option value="1">Batch 1</option>
+                <option value="2">Batch 2</option>
+                <option value="3">Batch 3</option>
+              </select>
+            </div>
             <div class="filter-group"><span>CATEGORY</span>
               <select id="sla-cat-filter" onchange="syncCategoryFilter('sla-cat-filter'); renderAllSlaTables(true);">
                 <option value="ALL">All (SD &amp; ND)</option>
@@ -519,7 +533,7 @@
         </div>
 
         <div id="sla-export-area" style="background:#F9FAFC; padding:10px; border-radius:8px;">
-          <div class="section-banner">AIRFREIGHT JABODETABEK SLA PERFORMANCE (SD = H+0 | ND = H+1 BY BATCH &amp; CITY)</div>
+          <div class="section-banner" id="sla-main-banner">AIRFREIGHT JABODETABEK SLA PERFORMANCE — ALL BATCH (SD = H+0 | ND = H+1)</div>
           <div class="kpi-grid-5">
             <div class="kpi-card"><div class="label">Evaluated SMU</div><div class="value" id="sla-kpi-total">0</div></div>
             <div class="kpi-card"><div class="label">Hit SLA (On-Time)</div><div class="value" style="color:#1E561E;" id="sla-kpi-hit">0</div></div>
@@ -549,30 +563,19 @@
             </div>
           </div>
 
+          <!-- 2. SLA PERFORMANCE BY VENDOR (ADJUSTABLE BY BATCH) -->
           <div class="section-header-bar">
-            <h3 class="sub-heading"><i class="fa-solid fa-route"></i> 2. SLA Performance By Route</h3>
-            <div class="action-btns">
-              <button onclick="downloadSlaRawCsv('ROUTE')" class="btn-export-csv"><i class="fa-solid fa-file-csv"></i> Download Raw (.CSV)</button>
-              <button onclick="exportElementToPng('wrap-sla-route', 'AF_Jabodetabek_SLA_By_Route.png')" class="btn-export-img"><i class="fa-solid fa-image"></i> Download PNG</button>
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+              <h3 class="sub-heading"><i class="fa-solid fa-truck"></i> 2. SLA Performance By Vendor <span class="sub-note" id="sla-vendor-batch-label">(All Batch)</span></h3>
+              <div class="batch-pill-group">
+                <button type="button" class="btn-batch-pill active" data-batch="ALL" onclick="selectSlaBatch('ALL')">All Batch</button>
+                <button type="button" class="btn-batch-pill" data-batch="1" onclick="selectSlaBatch('1')">Batch 1</button>
+                <button type="button" class="btn-batch-pill" data-batch="2" onclick="selectSlaBatch('2')">Batch 2</button>
+                <button type="button" class="btn-batch-pill" data-batch="3" onclick="selectSlaBatch('3')">Batch 3</button>
+              </div>
             </div>
-          </div>
-          <div id="wrap-sla-route" class="export-wrapper">
-            <div class="table-container" style="margin-bottom:0;">
-              <table id="sla-route-table">
-                <thead>
-                  <tr>
-                    <th class="align-left">Route</th><th>Evaluated SMU</th>
-                    <th>Hit SLA</th><th>Not Hit (Delay)</th><th>Avg Actual Days</th><th>SLA Achievement (%)</th>
-                  </tr>
-                </thead>
-                <tbody id="sla-route-body"><tr><td colspan="6" class="loading-text">Loading data...</td></tr></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="section-header-bar">
-            <h3 class="sub-heading"><i class="fa-solid fa-truck"></i> 3. SLA Performance By Vendor (Detail Per Route)</h3>
             <div class="action-btns">
+              <button onclick="downloadTableCsv('sla-vendor-table', 'AF_Jabodetabek_SLA_By_Vendor.csv')" class="btn-export-csv"><i class="fa-solid fa-file-csv"></i> Download Table (.CSV)</button>
               <button onclick="downloadSlaRawCsv('VENDOR')" class="btn-export-csv"><i class="fa-solid fa-file-csv"></i> Download Raw (.CSV)</button>
               <button onclick="exportElementToPng('wrap-sla-vendor', 'AF_Jabodetabek_SLA_By_Vendor.png')" class="btn-export-img"><i class="fa-solid fa-image"></i> Download PNG</button>
             </div>
@@ -582,17 +585,22 @@
               <table id="sla-vendor-table">
                 <thead>
                   <tr>
-                    <th class="align-left">Vendor / Route Detail</th><th>Evaluated SMU</th>
-                    <th>Hit SLA</th><th>Not Hit (Delay)</th><th>Avg Actual Days</th><th>SLA Achievement (%)</th>
+                    <th class="align-left">Vendor Name</th>
+                    <th>Covered Routes</th>
+                    <th>Evaluated SMU</th>
+                    <th>Hit SLA</th>
+                    <th>Not Hit (Delay)</th>
+                    <th>Avg Actual Days</th>
+                    <th>SLA Achievement (%)</th>
                   </tr>
                 </thead>
-                <tbody id="sla-vendor-body"><tr><td colspan="6" class="loading-text">Loading data...</td></tr></tbody>
+                <tbody id="sla-vendor-body"><tr><td colspan="7" class="loading-text">Loading data...</td></tr></tbody>
               </table>
             </div>
           </div>
 
           <div class="section-header-bar">
-            <h3 class="sub-heading"><i class="fa-solid fa-calendar-week"></i> 4. SLA Performance By Week</h3>
+            <h3 class="sub-heading"><i class="fa-solid fa-calendar-week"></i> 3. SLA Performance By Week</h3>
             <div class="action-btns">
               <button onclick="downloadSlaRawCsv('WEEK')" class="btn-export-csv"><i class="fa-solid fa-file-csv"></i> Download Raw (.CSV)</button>
               <button onclick="exportElementToPng('wrap-sla-week', 'AF_Jabodetabek_SLA_By_Week.png')" class="btn-export-img"><i class="fa-solid fa-image"></i> Download PNG</button>
@@ -613,7 +621,7 @@
           </div>
 
           <div class="section-header-bar">
-            <h3 class="sub-heading" style="color: var(--primary);"><i class="fa-solid fa-arrow-trend-down"></i> 5. Top 5 Lowest Vendor Performance (By Route)</h3>
+            <h3 class="sub-heading" style="color: var(--primary);"><i class="fa-solid fa-arrow-trend-down"></i> 4. Top 5 Lowest Vendor Performance (By Route)</h3>
             <div class="action-btns">
               <button onclick="downloadTableCsv('sla-lowest-vendor-table', 'AF_Jabodetabek_Top5_Lowest_Vendor.csv')" class="btn-export-csv"><i class="fa-solid fa-file-csv"></i> Download CSV</button>
               <button onclick="exportElementToPng('wrap-sla-lowest', 'AF_Jabodetabek_Top5_Lowest_Vendor.png')" class="btn-export-img"><i class="fa-solid fa-image"></i> Download PNG</button>
@@ -635,7 +643,7 @@
         </div>
 
         <div class="section-header-bar">
-          <h3 class="sub-heading" style="color: var(--primary);"><i class="fa-solid fa-clock-rotate-left"></i> 6. Detail SMU Not Hit SLA (Delay List) <span class="sub-note" id="delay-list-counter"></span></h3>
+          <h3 class="sub-heading" style="color: var(--primary);"><i class="fa-solid fa-clock-rotate-left"></i> 5. Detail SMU Not Hit SLA (Delay List) <span class="sub-note" id="delay-list-counter"></span></h3>
           <div class="action-btns">
             <button onclick="downloadSlaRawCsv('NOT_HIT')" class="btn-export-csv"><i class="fa-solid fa-file-csv"></i> Download Raw (.CSV)</button>
             <button onclick="exportElementToPng('wrap-sla-delay', 'AF_Jabodetabek_SLA_Delay_List.png')" class="btn-export-img"><i class="fa-solid fa-image"></i> Download PNG</button>
@@ -704,7 +712,6 @@
       var bNorm = normalizeBatch(batchVal);
       if (bNorm !== '1') return 'ND';
       var cityNorm = String(destCity || '').toUpperCase().replace(/\s+/g, ' ').trim();
-      // Toleransi variasi penulisan tanpa spasi (misal PALANGKA RAYA / PANGKALPINANG / TANJUNGPINANG)
       var cityNoSpace = cityNorm.replace(/\s+/g, '');
       for (var i = 0; i < BATCH1_SD_CITIES.length; i++) {
         var targetCity = BATCH1_SD_CITIES[i];
@@ -940,6 +947,19 @@
       document.getElementById("sla-cat-filter").value = val;
     }
 
+    function syncBatchFilter(batchVal) {
+      document.getElementById("sla-batch-filter").value = batchVal;
+      var pills = document.querySelectorAll(".btn-batch-pill");
+      for (var i = 0; i < pills.length; i++) {
+        pills[i].classList.toggle("active", pills[i].getAttribute("data-batch") === batchVal);
+      }
+    }
+
+    function selectSlaBatch(batchVal) {
+      syncBatchFilter(batchVal);
+      renderAllSlaTables(false);
+    }
+
     function syncDateInputs(sVal, eVal) {
       document.getElementById("start-date").value = sVal;
       document.getElementById("end-date").value = eVal;
@@ -955,6 +975,7 @@
       document.getElementById("dash-cat-filter").value = "ALL";
       document.getElementById("issue-cat-filter").value = "ALL";
       document.getElementById("sla-cat-filter").value = "ALL";
+      syncBatchFilter("ALL");
       await ensureDataLoadedForRange(defaultStartIso, defaultEndIso);
       renderAllViews();
     }
@@ -1070,6 +1091,7 @@
       document.getElementById("kpi-gw").innerText = Math.round(grandGw).toLocaleString("id-ID") + " KG";
       document.getElementById("kpi-avg-gw").innerText = "Avg: " + (grandSmu > 0 ? (grandGw / grandSmu).toFixed(1) : "0") + " KG/SMU";
       document.getElementById("kpi-parcel").innerText = grandParcel.toLocaleString("id-ID");
+      document.getElementById("kpi-cpp").innerText = "CPP: ' + fmtRp(grandParcel > 0 ? grandTotal / grandParcel : 0)";
       document.getElementById("kpi-cpp").innerText = "CPP: " + fmtRp(grandParcel > 0 ? grandTotal / grandParcel : 0);
       document.getElementById("kpi-cost-out").innerText = fmtRp(grandOut);
       document.getElementById("kpi-out-share").innerText = (grandTotal > 0 ? ((grandOut / grandTotal) * 100).toFixed(1) : "0") + "% of Total";
@@ -1372,10 +1394,11 @@
       }
     }
 
-    /* 4. SLA PERFORMANCE (SD = H+0 | ND = H+1) */
+    /* 4. SLA PERFORMANCE (SD = H+0 | ND = H+1 | ADJUSTABLE BY BATCH) */
     async function renderAllSlaTables(syncOthers) {
       var sStr = document.getElementById("sla-start-date").value;
       var eStr = document.getElementById("sla-end-date").value;
+      var batchFilter = document.getElementById("sla-batch-filter").value;
       var catFilter = document.getElementById("sla-cat-filter").value;
 
       if (syncOthers) {
@@ -1393,12 +1416,17 @@
       var eTime = eStr ? new Date(eStr + "T23:59:59").getTime() : null;
       document.getElementById("sla-day-count").innerText = calcDaysLabel(sStr, eStr);
 
+      var batchLabelText = batchFilter === "ALL" ? "All Batch" : ("Batch " + batchFilter);
+      document.getElementById("sla-main-banner").innerText =
+        "AIRFREIGHT JABODETABEK SLA PERFORMANCE — " + batchLabelText.toUpperCase() + " (SD = H+0 | ND = H+1)";
+      document.getElementById("sla-vendor-batch-label").innerText = "(" + batchLabelText + ")";
+
       var summary = { totalSmu: 0, hitSmu: 0, notHitSmu: 0, totalDays: 0 };
       var byCategory = {
         "SD": { label: "SD — Batch 1 Priority (16 Cities)", scope: "Same Day Target (H+0)", total: 0, hit: 0, notHit: 0, sumDays: 0 },
         "ND": { label: "ND — Regular / Batch 2 & 3", scope: "Next Day Target (H+1)", total: 0, hit: 0, notHit: 0, sumDays: 0 }
       };
-      var byRoute = {}, byVendor = {};
+      var byVendor = {};
       var byWeek = {
         "Week 1 (Day 1–7)": { total: 0, hit: 0, notHit: 0, sumDays: 0 },
         "Week 2 (Day 8–14)": { total: 0, hit: 0, notHit: 0, sumDays: 0 },
@@ -1412,6 +1440,7 @@
         if (!r.cTime || !r.atdTime || r.smu === "") continue;
         if (sTime && r.cTime < sTime) continue;
         if (eTime && r.cTime > eTime) continue;
+        if (batchFilter !== "ALL" && r.batch !== batchFilter) continue;
         if (catFilter !== "ALL" && r.category !== catFilter) continue;
 
         var routeName = r.origin + " - " + r.dest;
@@ -1428,10 +1457,6 @@
         byCategory[r.category].total += 1;
         byCategory[r.category].sumDays += actualDays;
         if (isHit) byCategory[r.category].hit += 1; else byCategory[r.category].notHit += 1;
-
-        if (!byRoute[routeName]) byRoute[routeName] = { total: 0, hit: 0, notHit: 0, sumDays: 0 };
-        byRoute[routeName].total += 1; byRoute[routeName].sumDays += actualDays;
-        if (isHit) byRoute[routeName].hit += 1; else byRoute[routeName].notHit += 1;
 
         if (!byVendor[r.vendor]) byVendor[r.vendor] = { total: 0, hit: 0, notHit: 0, sumDays: 0, routes: {} };
         byVendor[r.vendor].total += 1; byVendor[r.vendor].sumDays += actualDays;
@@ -1478,35 +1503,28 @@
       });
       document.getElementById("sla-cat-body").innerHTML = cHtml;
 
-      // 2. Route Table
-      var rHtml = "";
-      var routeKeys = Object.keys(byRoute).sort();
-      for (var rIdx = 0; rIdx < routeKeys.length; rIdx++) {
-        var rk = routeKeys[rIdx];
-        var ri = byRoute[rk];
-        var rRate = (ri.total > 0 ? ((ri.hit / ri.total) * 100).toFixed(1) : "0.0");
-        var rAvg = (ri.total > 0 ? (ri.sumDays / ri.total).toFixed(2) : "0.00");
-        rHtml += "<tr><td class='align-left'><b>" + rk + "</b></td><td>" + ri.total + " SMU</td><td style='color:#1E561E; font-weight:800;'>" + ri.hit + "</td><td style='color:#ED0677; font-weight:800;'>" + ri.notHit + "</td><td>" + rAvg + " Days</td><td><span class='" + (parseFloat(rRate) >= 90 ? "badge-hit" : "badge-nothit") + "'>" + rRate + "%</span></td></tr>";
-      }
-      document.getElementById("sla-route-body").innerHTML = rHtml || "<tr><td colspan='6' class='loading-text'>No completed SLA data.</td></tr>";
-
-      // 3. Vendor Detail Table
+      // 2. Vendor Summary Table (Tanpa Jabaran Rute)
       var vHtml = "";
       var vendorRouteEvalList = [];
-      var vendorKeys = Object.keys(byVendor).sort();
+      var vendorKeys = Object.keys(byVendor).sort(function(a, b) {
+        return byVendor[b].total - byVendor[a].total;
+      });
       for (var vIdx = 0; vIdx < vendorKeys.length; vIdx++) {
         var vk = vendorKeys[vIdx];
         var vi = byVendor[vk];
-        var vRate = (vi.total > 0 ? ((vi.hit / vi.total) * 100).toFixed(1) : "0.0");
+        var vRateNum = vi.total > 0 ? ((vi.hit / vi.total) * 100) : 0;
+        var vRate = vRateNum.toFixed(1);
         var vAvg = (vi.total > 0 ? (vi.sumDays / vi.total).toFixed(2) : "0.00");
+        var coveredRoutesCount = Object.keys(vi.routes).length;
 
-        vHtml += "<tr class='vendor-parent-row'>" +
-          "<td class='align-left' style='color:var(--primary);'><i class='fa-solid fa-truck-fast'></i> " + vk + " (TOTAL VENDOR)</td>" +
-          "<td>" + vi.total + " SMU</td>" +
-          "<td style='color:#1E561E;'>" + vi.hit + "</td>" +
-          "<td style='color:#ED0677;'>" + vi.notHit + "</td>" +
+        vHtml += "<tr>" +
+          "<td class='align-left'><b>" + vk + "</b></td>" +
+          "<td><span class='route-count-badge'>" + coveredRoutesCount + " Routes</span></td>" +
+          "<td>" + vi.total.toLocaleString("id-ID") + " SMU</td>" +
+          "<td style='color:#1E561E; font-weight:800;'>" + vi.hit.toLocaleString("id-ID") + "</td>" +
+          "<td style='color:#ED0677; font-weight:800;'>" + vi.notHit.toLocaleString("id-ID") + "</td>" +
           "<td>" + vAvg + " Days</td>" +
-          "<td><span class='" + (parseFloat(vRate) >= 90 ? "badge-hit" : "badge-nothit") + "'>" + vRate + "%</span></td>" +
+          "<td><span class='" + (vRateNum >= 90 ? "badge-hit" : "badge-nothit") + "'>" + vRate + "%</span></td>" +
           "</tr>";
 
         var vRouteKeys = Object.keys(vi.routes).sort();
@@ -1516,14 +1534,6 @@
           var vrRateNum = vri.total > 0 ? ((vri.hit / vri.total) * 100) : 0;
           var vrRate = vrRateNum.toFixed(1);
           var vrAvg = (vri.total > 0 ? (vri.sumDays / vri.total).toFixed(2) : "0.00");
-          vHtml += "<tr class='vendor-child-row'>" +
-            "<td class='align-left route-indent'>↳ " + vrName + "</td>" +
-            "<td>" + vri.total + " SMU</td>" +
-            "<td style='color:#1E561E;'>" + vri.hit + "</td>" +
-            "<td style='color:#ED0677;'>" + vri.notHit + "</td>" +
-            "<td>" + vrAvg + " Days</td>" +
-            "<td><span class='" + (vrRateNum >= 90 ? "badge-hit" : "badge-nothit") + "' style='opacity:0.9;'>" + vrRate + "%</span></td>" +
-            "</tr>";
 
           vendorRouteEvalList.push({
             vendor: vk, route: vrName, total: vri.total,
@@ -1531,9 +1541,22 @@
           });
         }
       }
-      document.getElementById("sla-vendor-body").innerHTML = vHtml || "<tr><td colspan='6' class='loading-text'>No completed SLA data.</td></tr>";
+      if (vendorKeys.length > 0) {
+        var totRateNum = summary.totalSmu > 0 ? ((summary.hitSmu / summary.totalSmu) * 100) : 0;
+        var totAvg = summary.totalSmu > 0 ? (summary.totalDays / summary.totalSmu).toFixed(2) : "0.00";
+        vHtml += "<tr class='grand-total'>" +
+          "<td class='align-left'>GRAND TOTAL (" + batchLabelText.toUpperCase() + ")</td>" +
+          "<td>-</td>" +
+          "<td>" + summary.totalSmu.toLocaleString("id-ID") + " SMU</td>" +
+          "<td>" + summary.hitSmu.toLocaleString("id-ID") + "</td>" +
+          "<td>" + summary.notHitSmu.toLocaleString("id-ID") + "</td>" +
+          "<td>" + totAvg + " Days</td>" +
+          "<td>" + totRateNum.toFixed(1) + "%</td>" +
+          "</tr>";
+      }
+      document.getElementById("sla-vendor-body").innerHTML = vHtml || "<tr><td colspan='7' class='loading-text'>No completed SLA data for " + batchLabelText + ".</td></tr>";
 
-      // 4. Week Table
+      // 3. Week Table
       var wHtml = "";
       for (var wkKey in byWeek) {
         var wi = byWeek[wkKey];
@@ -1543,7 +1566,7 @@
       }
       document.getElementById("sla-week-body").innerHTML = wHtml;
 
-      // 5. Top 5 Lowest
+      // 4. Top 5 Lowest
       vendorRouteEvalList.sort(function(a, b) {
         if (a.rateNum !== b.rateNum) return a.rateNum - b.rateNum;
         return b.notHit - a.notHit;
@@ -1565,7 +1588,7 @@
       }
       document.getElementById("sla-lowest-vendor-body").innerHTML = lowHtml || "<tr><td colspan='8' class='loading-text'>No completed vendor data available.</td></tr>";
 
-      // 6. Delay List
+      // 5. Delay List
       var delayOnly = currentSlaRawList.filter(function(item) { return !item.isHit; });
       delayOnly.sort(function(a, b) { return b.delayDays - a.delayDays; });
       document.getElementById("delay-list-counter").innerText = delayOnly.length > 0 ? "(Showing " + delayOnly.length + " SMUs — scroll box to view all)" : "";
@@ -1597,25 +1620,24 @@
         alert("No completed SLA data available to download.");
         return;
       }
+      var batchFilter = document.getElementById("sla-batch-filter").value;
+      var batchTag = batchFilter === "ALL" ? "AllBatch" : ("Batch" + batchFilter);
       var listToExport = currentSlaRawList.slice();
-      var fileName = "AF_Jabodetabek_Raw_SLA_All.csv";
+      var fileName = "AF_Jabodetabek_Raw_SLA_" + batchTag + ".csv";
 
       if (mode === "CATEGORY") {
         listToExport.sort(function(a, b) { return a.category.localeCompare(b.category) || a.route.localeCompare(b.route); });
-        fileName = "AF_Jabodetabek_Raw_SLA_By_Category.csv";
-      } else if (mode === "ROUTE") {
-        listToExport.sort(function(a, b) { return a.route.localeCompare(b.route) || a.vendor.localeCompare(b.vendor); });
-        fileName = "AF_Jabodetabek_Raw_SLA_By_Route.csv";
+        fileName = "AF_Jabodetabek_Raw_SLA_By_Category_" + batchTag + ".csv";
       } else if (mode === "VENDOR") {
         listToExport.sort(function(a, b) { return a.vendor.localeCompare(b.vendor) || a.route.localeCompare(b.route); });
-        fileName = "AF_Jabodetabek_Raw_SLA_By_Vendor.csv";
+        fileName = "AF_Jabodetabek_Raw_SLA_By_Vendor_" + batchTag + ".csv";
       } else if (mode === "WEEK") {
         listToExport.sort(function(a, b) { return a.weekPeriod.localeCompare(b.weekPeriod) || a.route.localeCompare(b.route); });
-        fileName = "AF_Jabodetabek_Raw_SLA_By_Week.csv";
+        fileName = "AF_Jabodetabek_Raw_SLA_By_Week_" + batchTag + ".csv";
       } else if (mode === "NOT_HIT") {
         listToExport = listToExport.filter(function(item) { return !item.isHit; });
         listToExport.sort(function(a, b) { return b.delayDays - a.delayDays; });
-        fileName = "AF_Jabodetabek_Raw_SMU_Not_Hit.csv";
+        fileName = "AF_Jabodetabek_Raw_SMU_Not_Hit_" + batchTag + ".csv";
         if (listToExport.length === 0) {
           alert("No Not-Hit SMU data available to download.");
           return;
